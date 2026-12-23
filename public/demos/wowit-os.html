@@ -1,0 +1,183 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wowit OS — Terminal Demo</title>
+  <style>
+    :root { --bg:#09090b; --panel:#121215; --border:#27272a; --text:#e4e4e7; --muted:#71717a; --accent:#f59e0b; --green:#4ade80; --cyan:#22d3ee; }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100vh;display:flex;flex-direction:column}
+    .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);background:#0c0c0e;color:var(--muted);font-size:11px;letter-spacing:.08em}
+    .bar .dots{display:flex;gap:6px}.bar .dot{width:8px;height:8px;border-radius:50%;background:#27272a}.bar .dot:nth-child(1){background:#ef4444}.bar .dot:nth-child(2){background:#f59e0b}.bar .dot:nth-child(3){background:#22c55e}
+    .wrap{flex:1;padding:16px;overflow:auto}
+    #out{white-space:pre-wrap;word-break:break-word}
+    .line{margin:0 0 2px 0}.cmd{color:var(--accent)}.ok{color:var(--green)}.dim{color:var(--muted)}.cyan{color:var(--cyan)}.err{color:#f87171}
+    .prompt-row{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px solid #1c1c20}
+    .ps{color:var(--green);white-space:nowrap}
+    #in{flex:1;background:transparent;border:none;color:var(--text);font:inherit;outline:none;min-width:0;padding:0}
+    .hint{margin-top:14px;color:var(--muted);font-size:11px}
+    .hint button{background:transparent;border:1px solid var(--border);color:var(--muted);font:inherit;font-size:11px;padding:4px 8px;margin:4px 6px 0 0;cursor:pointer}
+    .hint button:hover{color:var(--text);border-color:#3f3f46}
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div style="display:flex;align-items:center;gap:10px"><div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><span>wowit-os / qemu-sim</span></div>
+    <span>v0.1.0</span>
+  </div>
+  <div class="wrap" id="wrap">
+    <div id="out"></div>
+    <div class="prompt-row">
+      <span class="ps">wowit@os:~$</span>
+      <input id="in" type="text" autocomplete="off" spellcheck="false" autofocus aria-label="Terminal input" />
+    </div>
+    <div class="hint">Coba perintah: <button data-c="help">help</button><button data-c="sched">sched</button><button data-c="mutex">mutex</button><button data-c="kas">kas</button><button data-c="about">about</button><button data-c="clear">clear</button></div>
+  </div>
+<script>
+(function(){
+  const out = document.getElementById('out');
+  const input = document.getElementById('in');
+  const wrap = document.getElementById('wrap');
+  const state = { balance: 50000, tx: [
+    {id:1, type:'INIT', amount:50000, note:'Saldo awal modul kas'}
+  ], mutexOwner: null, queue: ['P1','P2','P3'] };
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function print(html, cls){
+    const d = document.createElement('div');
+    d.className = 'line ' + (cls||'');
+    d.innerHTML = html;
+    out.appendChild(d);
+    wrap.scrollTop = wrap.scrollHeight;
+  }
+  function banner(){
+    print('<span class="accent"> __        __              _ _    ___  ____  </span>');
+    print('<span class="accent"> \\ \\      / /_ _____      _(_) |_ / _ \\/ ___| </span>');
+    print('<span class="accent">  \\ \\ /\\ / / _ \\ \\ /\\ / / | __| | | \\___ \\ </span>');
+    print('<span class="accent">   \\ V  V / (_) \\ V  V /| | |_| |_| |___) |</span>');
+    print('<span class="accent">    \\_/\\_/ \\___/ \\_/\\_/ |_|\\__|\\___/|____/ </span>');
+    print('<span class="dim">Mini OS (C) — simulasi browser. Ketik </span><span class="cmd">help</span><span class="dim"> untuk daftar perintah.</span>');
+    print('');
+  }
+
+  function runSched(){
+    print('<span class="cyan">[SCHED]</span> Round Robin scheduler (quantum = 2 tick)', ''); 
+    const procs = [
+      {pid:'P1', burst:5, remaining:5},
+      {pid:'P2', burst:3, remaining:3},
+      {pid:'P3', burst:6, remaining:6}
+    ];
+    const q = 2; let t = 0; const gantt = [];
+    const ready = procs.map(p=>({...p}));
+    while(ready.some(p=>p.remaining>0)){
+      let progressed = false;
+      for(const p of ready){
+        if(p.remaining<=0) continue;
+        progressed = true;
+        const run = Math.min(q, p.remaining);
+        gantt.push({pid:p.pid, from:t, to:t+run});
+        p.remaining -= run; t += run;
+      }
+      if(!progressed) break;
+    }
+    let line = '';
+    gantt.forEach(g=>{ line += '| ' + g.pid + ' ('+g.from+'-'+g.to+') '; });
+    line += '|';
+    print('<span class="dim">Gantt:</span> ' + esc(line));
+    print('<span class="dim">Proses:</span> P1 burst=5, P2 burst=3, P3 burst=6 | quantum=2');
+    print('<span class="ok">Selesai.</span> Total waktu: ' + t + ' tick. Context switch: ' + (gantt.length-1) + 'x');
+  }
+
+  function runMutex(){
+    print('<span class="cyan">[MUTEX]</span> Simulasi mutex lock/unlock (shared counter)', '');
+    let counter = 0; let log = [];
+    const steps = [
+      {t:'T1', action:'lock', ok:true},
+      {t:'T1', action:'counter++', val:1},
+      {t:'T2', action:'lock', ok:false, reason:'BLOCKED (owner: T1)'},
+      {t:'T1', action:'unlock', ok:true},
+      {t:'T2', action:'lock', ok:true},
+      {t:'T2', action:'counter++', val:2},
+      {t:'T2', action:'unlock', ok:true}
+    ];
+    steps.forEach(s=>{
+      if(s.action==='lock'){
+        if(s.ok) print('  <span class="ok">✓</span> ' + s.t + ' acquire mutex -> LOCKED');
+        else print('  <span class="err">✗</span> ' + s.t + ' acquire mutex -> <span class="err">'+esc(s.reason)+'</span>');
+      } else if(s.action==='unlock'){
+        print('  <span class="dim">○</span> ' + s.t + ' release mutex -> UNLOCKED');
+      } else {
+        print('  <span class="cmd">»</span> ' + s.t + ' critical section: counter = ' + s.val);
+      }
+    });
+    print('<span class="ok">Hasil:</span> tidak ada race condition. counter akhir = 2 (konsisten).');
+  }
+
+  function runKas(args){
+    const sub = (args[1]||'status').toLowerCase();
+    if(sub === 'status'){
+      print('<span class="cyan">[KAS]</span> Modul kas Wowit OS');
+      print('  Saldo    : <span class="ok">Rp ' + state.balance.toLocaleString('id-ID') + '</span>');
+      print('  Transaksi: ' + state.tx.length + ' record');
+      print('<span class="dim">  Gunakan: kas in &lt;jumlah&gt; | kas out &lt;jumlah&gt; | kas log</span>');
+    } else if(sub === 'in' || sub === 'out'){
+      const amt = parseInt(args[2],10);
+      if(!amt || amt <= 0){ print('<span class="err">Error:</span> jumlah harus angka > 0. Contoh: kas in 5000'); return; }
+      if(sub === 'out' && amt > state.balance){ print('<span class="err">Error:</span> saldo tidak cukup.'); return; }
+      if(sub === 'in') state.balance += amt; else state.balance -= amt;
+      state.tx.push({id:state.tx.length+1, type: sub==='in'?'IN':'OUT', amount:amt, note:'manual'});
+      print('<span class="ok">OK.</span> ' + (sub==='in'?'Pemasukan':'Pengeluaran') + ' Rp ' + amt.toLocaleString('id-ID') + '. Saldo: Rp ' + state.balance.toLocaleString('id-ID'));
+    } else if(sub === 'log'){
+      print('<span class="cyan">[KAS]</span> Riwayat transaksi:');
+      state.tx.slice(-8).forEach(t=>{
+        const sign = t.type==='OUT'?'-':'+';
+        const col = t.type==='OUT'?'err':'ok';
+        print('  #'+t.id+' <span class="'+col+'">'+sign+' Rp '+t.amount.toLocaleString('id-ID')+'</span> <span class="dim">('+esc(t.type)+')</span>');
+      });
+    } else {
+      print('<span class="err">Error:</span> subcommand kas tidak dikenal. Pakai: status | in | out | log');
+    }
+  }
+
+  function handle(raw){
+    const line = raw.trim();
+    if(!line) return;
+    print('<span class="dim">wowit@os:~$</span> <span class="cmd">' + esc(line) + '</span>');
+    const parts = line.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    switch(cmd){
+      case 'help':
+        print('Perintah tersedia:');
+        print('  <span class="cmd">help</span>        Tampilkan bantuan');
+        print('  <span class="cmd">sched</span>       Jalankan simulasi Round Robin scheduler');
+        print('  <span class="cmd">mutex</span>       Jalankan simulasi mutex lock/unlock');
+        print('  <span class="cmd">kas</span>         Modul kas (status | in <n> | out <n> | log)');
+        print('  <span class="cmd">about</span>       Info proyek Wowit OS');
+        print('  <span class="cmd">clear</span>       Bersihkan terminal');
+        break;
+      case 'sched': runSched(); break;
+      case 'mutex': runMutex(); break;
+      case 'kas': runKas(parts); break;
+      case 'about':
+        print('<span class="cyan">Wowit OS</span> — Mini OS berbasis C, diuji di QEMU.');
+        print('Fitur: Round Robin scheduling, mutex synchronization, modul kas.');
+        print('<span class="dim">Repo: github.com/edwinkurniawan-ewq/mini-os</span>');
+        break;
+      case 'clear': out.innerHTML=''; break;
+      default:
+        print('<span class="err">Command not found:</span> ' + esc(cmd) + '. Ketik <span class="cmd">help</span>.');
+    }
+  }
+
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ handle(input.value); input.value=''; }
+  });
+  document.querySelectorAll('[data-c]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ input.value = btn.getAttribute('data-c'); input.focus(); handle(input.value); input.value=''; });
+  });
+  wrap.addEventListener('click', ()=> input.focus());
+  banner();
+})();
+</script>
+</body>
+</html>
