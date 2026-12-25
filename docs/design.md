@@ -1,130 +1,171 @@
-# Design System — website untuk kumpulan portofolio pribadi: Bisa demo projek
+﻿# Design System — Editorial & Interactive Bento Portfolio (Edwin Kurniawan)
 
-> Baca file ini sebelum membuat atau mengubah UI apa pun. Semua warna, font, radius, dan spacing WAJIB lewat token di bawah. Jangan menulis hex atau ukuran acak di komponen.
+> Baca file ini sebelum membuat atau mengubah UI apa pun. Semua warna, font, radius, spacing, dan motion WAJIB lewat token/pola di bawah. Jangan menulis hex atau ukuran acak di komponen.
 
-## 1. Gaya: Minimal Clean
+## 1. Arah Visual: Editorial Minimalism (Anti AI-slop)
 
-Bersih, banyak ruang kosong, fokus ke konten.
+Karakter: tenang, tipografis, presisi editorial, interaktif secukupnya. Bukan landing startup generik.
 
-- Mode tema: **Light**
-- Font heading: **Inter**, font body: **Inter** (Google Fonts)
-- Radius dasar: **8px**
+- Mode tema: **Dark + Light** (toggle manual, default mengikuti preferensi sistem; pilihan user disimpan lokal).
+- Tone: monokrom hangat, kontras tinggi, aksen warna sangat terbatas (hanya untuk status/fokus bila perlu).
+- Layout: bento grid, garis tipis, whitespace disiplin, tekstur halus (ASCII matrix) bukan dekorasi ramai.
+- Hindari: gradient ungu-biru, glassmorphism berat, blob 3D, shadow berlapis, ikon dekoratif generik.
 
-## 2. Warna
+## 2. Token Warna
 
-| Token | Hex | Dipakai untuk |
-|---|---|---|
-| `primary` | `#18181B` | CTA utama, state aktif, fokus, link penting |
-| `secondary` | `#2563EB` | Aksen pendukung, badge, highlight sekunder |
-| `neutral` | `#71717A` | Teks, border, background permukaan, ikon |
-| `background` (light) | `#FFFFFF` | Latar halaman |
-| `success` | `#16A34A` | Berhasil, status aktif |
-| `warning` | `#D97706` | Peringatan |
-| `danger` | `#DC2626` | Error, aksi hapus |
+Gunakan CSS custom properties sebagai source of truth. Nilai hex hanya boleh muncul di definisi token.
 
-### Skala shade (50 paling terang, 950 paling gelap; 500 = warna dasar)
-
-| Token | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `primary` | `#F2F2F2` | `#E5E5E5` | `#BEBEBF` | `#99999B` | `#545457` | `#18181B` | `#111113` | `#0A0A0C` | `#050506` | `#020202` | `#000001` |
-| `secondary` | `#F4F8FF` | `#E8F0FF` | `#C7DAFE` | `#A6C4FC` | `#6696F5` | `#2563EB` | `#1C4EBD` | `#133A91` | `#0A2868` | `#041641` | `#01061E` |
-| `neutral` | `#F7F7F8` | `#F0F0F1` | `#DADADC` | `#C4C4C8` | `#9999A0` | `#71717A` | `#5A5A61` | `#434349` | `#2E2E32` | `#1A1A1D` | `#09090A` |
+| Token | Dark | Light | Pakai untuk |
+|---|---|---:|---|
+| `--bg` | `#0A0A0A` | `#F5F5F4` | Latar halaman utama |
+| `--bg-elevated` | `#141414` | `#FFFFFF` | Card, modal, pill navbar |
+| `--bg-muted` | `#1A1A1A` | `#ECEAE7` | Hover halus, chip, surface sekunder |
+| `--fg` | `#F5F5F4` | `#0A0A0A` | Teks utama |
+| `--fg-muted` | `#A3A3A3` | `#525252` | Teks sekunder, metadata |
+| `--fg-subtle` | `#737373` | `#6B6B6B` | Label kecil, placeholder |
+| `--border` | `#262626` | `#D6D3D1` | Garis/border default |
+| `--border-strong` | `#404040` | `#A8A29E` | Border hover/focus |
+| `--accent` | `#F5F5F4` | `#0A0A0A` | CTA utama, indikator aktif (kontras terhadap bg) |
+| `--accent-fg` | `#0A0A0A` | `#F5F5F4` | Teks di atas accent |
+| `--focus` | `#D4D4D4` | `#171717` | Focus ring |
+| `--danger` | `#DC2626` | `#B91C1C` | Error (jarang, hanya bila perlu) |
 
 ### Kontras (WCAG)
-
-- Teks di atas `primary`: pakai `#FFFFFF` (rasio 17.7:1).
-- Teks utama mode light: `neutral-900` `#1A1A1D` di atas `#FFFFFF` (rasio 17.4:1).
-- Minimal 4.5:1 untuk teks biasa, 3:1 untuk teks besar dan ikon. Cek ulang kalau mengganti warna.
+- Teks utama (`--fg`) terhadap `--bg` wajib >= 4.5:1 (kedua mode memenuhi).
+- Teks muted hanya untuk metadata/secondary; jangan untuk body panjang kecil.
+- Fokus ring harus selalu terlihat di dark dan light mode.
 
 ## 3. Tipografi
 
-| Peran | Font | Ukuran / line-height | Weight |
+Font dimuat via `next/font` (Google Fonts) dan diekspos sebagai CSS variable.
+
+| Peran | Font | Weight/Style | Penggunaan |
 |---|---|---|---|
-| Display | Inter | 48px / 56px | 700 |
-| H1 | Inter | 36px / 44px | 700 |
-| H2 | Inter | 28px / 36px | 600 |
-| H3 | Inter | 22px / 30px | 600 |
-| Body | Inter | 16px / 24px | 400 |
-| Small | Inter | 14px / 20px | 400 |
-| Label | Inter | 14px / 20px | 500 |
+| Display / Heading | `Instrument Serif` | 400 normal, 400 italic | Nama hero, judul section, judul expertise (italic) |
+| Body / UI | `Inter` | 400, 500, 600 | Paragraf, tombol, nav, deskripsi |
+| Meta / Label | `JetBrains Mono` | 400, 500 | Nomor section, label kecil, tech tag, keyboard hint, caption |
 
-Di mobile, turunkan Display ke 36px dan H1 ke 30px.
+### Skala ukuran (desktop / mobile)
 
-## 4. Spacing, radius, elevasi
+| Token | Desktop | Mobile | Line-height | Catatan |
+|---|---:|---:|---:|---|
+| `display` | 72px | 42px | 0.95 | Hero name, Instrument Serif |
+| `h1` | 48px | 34px | 1.05 | Section hero/title |
+| `h2` | 32px | 26px | 1.15 | Judul card/proyek |
+| `h3` | 22px | 20px | 1.2 | Subheading |
+| `body` | 16px | 16px | 1.7 | Deskripsi |
+| `small` | 14px | 14px | 1.6 | UI sekunder |
+| `meta` | 12px | 12px | 1.5 | JetBrains Mono, uppercase/tracking wide bila perlu |
 
-- Spacing kelipatan 4px: 4, 8, 12, 16, 24, 32, 48, 64.
-- Radius: `8px` untuk tombol, input, kartu; `9999px` untuk badge/avatar.
-- Elevasi: maksimal 2 level shadow (kartu, lalu modal/dropdown). Utamakan border `neutral-200` daripada shadow.
-- Lebar konten maksimal 1200px; area baca teks panjang maksimal 70 karakter per baris.
+Aturan: heading utama boleh italic serif untuk aksen editorial; body tetap Inter agar terbaca.
 
-## 5. Komponen
+## 4. Spacing, Radius, Border, Motion
 
-- **Button primary**: bg `primary-500`, teks `#FFFFFF`, hover `primary-600`, tinggi 40px (mobile 44px), padding x 16px.
-- **Button secondary**: bg `neutral-100`, teks `neutral-900`, hover `neutral-200`.
-- **Button outline**: border 1px `primary-500`, teks `primary-600`, bg transparan.
-- **Button destructive**: bg `danger`, teks putih. Wajib ada konfirmasi untuk aksi hapus.
-- **Input**: tinggi 40px, border `neutral-300`, fokus ring 2px `primary-500`, label di atas field, pesan error `danger` di bawah field.
-- **Card**: bg putih (light) / `neutral-900` (dark), border `neutral-200` / `neutral-800`, padding 16–24px.
-- **Navigasi**: item aktif pakai `primary-500` (ikon/teks atau pill bg `primary-50`), item lain `neutral-500`.
-- **State wajib**: setiap komponen interaktif punya hover, focus-visible, disabled, dan loading. Setiap list punya empty state.
+- Spacing basis 4px: 4, 8, 12, 16, 24, 32, 48, 64, 96.
+- Container max width: 1200px; padding horizontal 24px (mobile 16px).
+- Radius:
+  - `--radius-pill`: 9999px (navbar pill, chip/filter).
+  - `--radius-card`: 16px (bento card, modal).
+  - `--radius-sm`: 8px (button/input kecil).
+- Border: 1px solid `--border` default; hindari shadow kecuali modal (`0 8px 32px rgba(0,0,0,0.25)` max).
+- Motion: 180–280ms, `ease-out`; hover warna/opacity/transform kecil (`translateY(-2px)` max). Hormati `prefers-reduced-motion`.
 
-## 6. Do & Don't
+## 5. Komponen Kunci
 
-- Pakai warna Secondary hanya untuk link dan aksi penting; sisanya monokrom.
-- Pisahkan bagian dengan whitespace dan border tipis neutral-200, bukan dengan background berwarna.
-- Pakai satu set ikon saja (mis. Lucide), ukuran 16/20/24px. Jangan pakai emoji sebagai ikon.
-- Jangan pakai gradient ungu-biru generik atau glassmorphism kecuali diminta.
-- Jangan menambah warna baru di luar token. Butuh variasi? Ambil dari skala shade.
-- Semua elemen interaktif bisa diakses keyboard dan punya focus ring yang terlihat.
+### Floating Pill Navbar (tengah atas)
+- Posisi fixed/sticky top center, bg `--bg-elevated`, border `--border`, radius pill, blur sangat ringan opsional.
+- Isi: Home, Work, Tech Stack, Expertise, Credentials, Milestones, toggle DARK/LIGHT, CTA `Say hi ↗`.
+- Item aktif: teks `--fg` + underline/indikator tipis; item lain `--fg-muted`.
+- Toggle tema: button pill dengan label `DARK`/`LIGHT` (JetBrains Mono), mengubah tema root.
+- Keyboard: semua item focus-visible dengan ring `--focus`.
 
-## 7. Token siap pakai
+### Keyboard Nav Widget (pojok kiri bawah)
+- Kecil, fixed bottom-left, teks meta: `Keyboard Nav: Tab / ?`.
+- `?` membuka ringkas shortcut (modal kecil) atau tooltip; `Tab` navigasi normal browser.
+- Jangan mengganggu konten; opacity muted, kontras tetap terbaca.
 
-Tailwind CSS v4: taruh di CSS utama, lalu kelas seperti `bg-primary-500`, `text-neutral-900`, `font-heading`, `rounded-base` langsung tersedia. Tanpa Tailwind: ganti `@theme` menjadi `:root` dan pakai `var(--color-primary-500)`.
+### Hero Section
+- Background: pola karakter ASCII matriks samar (CSS/SVG/canvas ringan), opacity rendah, tidak mengurangi keterbacaan.
+- Kiri: identitas
+  - Nama: `Edwin Kurniawan Eka Julianda` (Instrument Serif, display)
+  - Handle/meta: `@edwinkurniawan-ewq` (JetBrains Mono)
+  - Afiliasi: `Informatika ITK Angkatan 2025, Balikpapan` (Inter/Meta)
+- Kanan: **Graphite Portrait Card** menampilkan `/profile.jpg`.
+  - Default grayscale (filter `grayscale(100%) contrast(1.05)`), border tipis, radius card.
+  - Hover/focus/klik: transisi ke berwarna (`grayscale(0)`); state klik bisa toggle (aksesibel via button/wrapper).
+  - Ada caption/meta kecil (opsional) dengan JetBrains Mono.
+
+### 01 · Featured Studies (Bento Grid 2 Kolom)
+- Header section: label `01 · Featured Studies` (JetBrains Mono) + heading serif.
+- Filter kategori (chip/pill): `All`, `Systems & OS`, `AI & Game Dev`, `Web & Full-Stack`.
+- Grid 2 kolom desktop, 1 kolom mobile. Card menampilkan judul, deskripsi singkat, tech stack, aksi.
+- Aksi card: `Inspect` / `Live Demo` membuka **Case Study Modal**.
+- Modal case study:
+  - Tab: `Interactive Demo` (default) dan `Case Study`/detail.
+  - Tab Interactive Demo: iframe merender file HTML lokal dari `/demos/*.html` (sesuai `demoUrl` proyek). Ada loading state, tombol buka tab baru, dan fallback error.
+  - Konten case study: `The Challenge` dan `The Solution` (teks jelas), plus metadata stack/sumber.
+  - Tombol `View Source` membuka repo di tab baru.
+  - Modal bisa ditutup (Esc, klik backdrop, tombol close), fokus ter-trap.
+
+### 02 · Tech Stack & Expertise
+- Deretan ikon teknologi + filter/tab teknologi (filter menyorot item relevan; tidak memfilter proyek kecuali dinyatakan jelas di UI).
+- Daftar keahlian bernomor `01–04` bergaya baris horizontal tipis:
+  - layout: nomor mono | judul serif italic | deskripsi singkat Inter.
+  - pemisah border tipis, hover subtle.
+
+### 03 · Education, Credentials & Milestones
+- Education/Credentials: riwayat `S1 Informatika ITK` & `Staf BUMH HMIF ITK Kabinet SOURCE`; grid sertifikasi Dicoding.
+- Events & Milestones: daftar/timeline penutup dengan efek partikel garis vertikal cahaya (halus, dekoratif, non-blocking, respect reduced motion).
+
+## 6. Aksesibilitas & Interaksi
+- Semua kontrol bisa keyboard (Tab/Shift+Tab/Enter/Space/Esc).
+- Focus-visible wajib; jangan hilangkan outline tanpa pengganti.
+- Target sentuh minimal 44px di mobile.
+- Gambar punya alt bermakna; dekorasi murni `aria-hidden`.
+- Iframe demo punya `title`, `loading="lazy"`, dan `sandbox` yang aman.
+- Toggle tema dan filter memiliki state `aria-pressed`/`aria-selected` yang sesuai.
+
+## 7. Token siap pakai (Tailwind CSS v4 @theme)
 
 ```css
 @theme {
-  --color-primary-50: #F2F2F2;
-  --color-primary-100: #E5E5E5;
-  --color-primary-200: #BEBEBF;
-  --color-primary-300: #99999B;
-  --color-primary-400: #545457;
-  --color-primary-500: #18181B;
-  --color-primary-600: #111113;
-  --color-primary-700: #0A0A0C;
-  --color-primary-800: #050506;
-  --color-primary-900: #020202;
-  --color-primary-950: #000001;
-  --color-secondary-50: #F4F8FF;
-  --color-secondary-100: #E8F0FF;
-  --color-secondary-200: #C7DAFE;
-  --color-secondary-300: #A6C4FC;
-  --color-secondary-400: #6696F5;
-  --color-secondary-500: #2563EB;
-  --color-secondary-600: #1C4EBD;
-  --color-secondary-700: #133A91;
-  --color-secondary-800: #0A2868;
-  --color-secondary-900: #041641;
-  --color-secondary-950: #01061E;
-  --color-neutral-50: #F7F7F8;
-  --color-neutral-100: #F0F0F1;
-  --color-neutral-200: #DADADC;
-  --color-neutral-300: #C4C4C8;
-  --color-neutral-400: #9999A0;
-  --color-neutral-500: #71717A;
-  --color-neutral-600: #5A5A61;
-  --color-neutral-700: #434349;
-  --color-neutral-800: #2E2E32;
-  --color-neutral-900: #1A1A1D;
-  --color-neutral-950: #09090A;
-  --color-background: #FFFFFF;
-  --color-on-primary: #FFFFFF;
-  --color-success: #16A34A;
-  --color-warning: #D97706;
-  --color-danger: #DC2626;
-  --radius-base: 8px;
-  --font-heading: "Inter", sans-serif;
+  --font-heading: "Instrument Serif", serif;
   --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-bg: #0A0A0A;
+  --color-bg-elevated: #141414;
+  --color-bg-muted: #1A1A1A;
+  --color-fg: #F5F5F4;
+  --color-fg-muted: #A3A3A3;
+  --color-fg-subtle: #737373;
+  --color-border: #262626;
+  --color-border-strong: #404040;
+  --color-accent: #F5F5F4;
+  --color-accent-fg: #0A0A0A;
+  --color-focus: #D4D4D4;
+  --color-danger: #DC2626;
+
+  --radius-pill: 9999px;
+  --radius-card: 16px;
+  --radius-sm: 8px;
+}
+
+/* Light mode override (aktif saat html[data-theme="light"]) */
+:root[data-theme="light"] {
+  --color-bg: #F5F5F4;
+  --color-bg-elevated: #FFFFFF;
+  --color-bg-muted: #ECEAE7;
+  --color-fg: #0A0A0A;
+  --color-fg-muted: #525252;
+  --color-fg-subtle: #6B6B6B;
+  --color-border: #D6D3D1;
+  --color-border-strong: #A8A29E;
+  --color-accent: #0A0A0A;
+  --color-accent-fg: #F5F5F4;
+  --color-focus: #171717;
+  --color-danger: #B91C1C;
 }
 ```
 
-Tailwind v3 atau framework lain: petakan nama token yang sama di config tema.
+Catatan implementasi: komponen memakai token semantik (`bg-bg`, `text-fg`, `border-border`, dll). Jangan pakai hex langsung di class/component.

@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 import { NextResponse } from "next/server";
 import { AppError } from "./errors";
 
@@ -49,6 +49,12 @@ export const safeRepoUrlSchema = z
     "URL repository harus berupa URL HTTP/HTTPS yang valid.",
   );
 
+export const projectCategorySchema = z.enum([
+  "Systems & OS",
+  "AI & Game Dev",
+  "Web & Full-Stack",
+]);
+
 export const projectSchema = z.object({
   id: projectIdSchema,
   title: z.string().trim().min(1).max(120),
@@ -58,6 +64,9 @@ export const projectSchema = z.object({
   sourceRepoUrl: safeRepoUrlSchema,
   thumbnailPath: z.string().trim().min(1).nullable(),
   technicalHighlight: z.string().trim().min(1).max(800),
+  category: projectCategorySchema,
+  challenge: z.string().trim().min(1).max(1200),
+  solution: z.string().trim().min(1).max(1200),
 });
 
 export const projectListQuerySchema = z.object({

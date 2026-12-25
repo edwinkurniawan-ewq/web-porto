@@ -1,77 +1,92 @@
 ﻿@import "tailwindcss";
 
 @theme {
-  --color-bg: #09090b;
-  --color-surface: #121215;
-  --color-surface-2: #18181c;
-  --color-border: #27272a;
-  --color-border-strong: #3f3f46;
-  --color-text: #f4f4f5;
-  --color-muted: #a1a1aa;
-  --color-muted-2: #71717a;
-  --color-accent: #f59e0b;
-  --color-accent-soft: #fbbf24;
-  --color-cyan: #22d3ee;
-  --color-danger: #ef4444;
-  --color-success: #22c55e;
-  --radius-base: 2px;
+  --font-heading: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-bg: #0a0a0a;
+  --color-bg-elevated: #141414;
+  --color-bg-muted: #1a1a1a;
+  --color-fg: #f5f5f4;
+  --color-fg-muted: #a3a3a3;
+  --color-fg-subtle: #737373;
+  --color-border: #262626;
+  --color-border-strong: #404040;
+  --color-accent: #f5f5f4;
+  --color-accent-fg: #0a0a0a;
+  --color-focus: #d4d4d4;
+  --color-danger: #dc2626;
+
+  --radius-pill: 9999px;
+  --radius-card: 16px;
+  --radius-sm: 8px;
 }
 
-@theme inline {
-  --font-heading: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+:root[data-theme="light"] {
+  --color-bg: #f5f5f4;
+  --color-bg-elevated: #ffffff;
+  --color-bg-muted: #eceae7;
+  --color-fg: #0a0a0a;
+  --color-fg-muted: #525252;
+  --color-fg-subtle: #6b6b6b;
+  --color-border: #d6d3d1;
+  --color-border-strong: #a8a29e;
+  --color-accent: #0a0a0a;
+  --color-accent-fg: #f5f5f4;
+  --color-focus: #171717;
+  --color-danger: #b91c1c;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
   }
-
   body {
     background-color: var(--color-bg);
-    color: var(--color-text);
+    color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100%;
+    overflow-x: hidden;
   }
-
   ::selection {
-    background: rgba(245, 158, 11, 0.28);
-    color: #fff;
+    background: color-mix(in srgb, var(--color-fg) 18%, transparent);
+    color: var(--color-fg);
   }
-
-  /* subtle grid background */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, rgba(39, 39, 42, 0.35) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(39, 39, 42, 0.35) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: radial-gradient(ellipse 70% 50% at 50% 0%, black 30%, transparent 100%);
-    opacity: 0.35;
-    z-index: -1;
-  }
-
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 }
 
+/* Subtle grain/noise overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme="light"] body::before {
+  opacity: 0.025;
+}
+
 @layer utilities {
-  .font-mono-label {
+  .font-display {
+    font-family: var(--font-heading);
+  }
+  .meta-label {
     font-family: var(--font-mono);
     font-size: 11px;
-    line-height: 16px;
-    letter-spacing: 0.12em;
+    line-height: 1.5;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
   .hide-scrollbar {
@@ -80,5 +95,43 @@
   }
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Vertical light particle effect for milestones */
+@keyframes particle-rise {
+  0% {
+    transform: translateY(0) scaleY(0.6);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.55;
+  }
+  90% {
+    opacity: 0.15;
+  }
+  100% {
+    transform: translateY(-120px) scaleY(1);
+    opacity: 0;
+  }
+}
+.particle-line {
+  position: absolute;
+  bottom: -20px;
+  width: 1px;
+  height: 56px;
+  background: linear-gradient(to top, transparent, var(--color-fg-muted), transparent);
+  animation: particle-rise linear infinite;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .particle-line {
+    animation: none !important;
+    opacity: 0.12 !important;
+    transform: none !important;
   }
 }

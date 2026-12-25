@@ -1,8 +1,8 @@
 ﻿import type { Project } from "@/types/project";
 
 /**
- * Katalog proyek portofolio (hardcoded, MVP scope).
- * Ganti/ tambah item di sini untuk memperluas portofolio.
+ * Katalog proyek portofolio (hardcoded).
+ * 4 proyek asli + metadata case study untuk tampilan Editorial Bento.
  */
 export const PROJECTS_DATA: readonly Project[] = [
   {
@@ -16,6 +16,11 @@ export const PROJECTS_DATA: readonly Project[] = [
     thumbnailPath: null,
     technicalHighlight:
       "Simulasi terminal interaktif yang memperlihatkan perilaku scheduler Round Robin, alur mutex lock/unlock, dan modul kas berbasis perintah.",
+    category: "Systems & OS",
+    challenge:
+      "Menjelaskan konsep low-level seperti penjadwalan proses dan sinkronisasi mutex secara konkret tanpa memaksa pengunjung menyiapkan toolchain C/QEMU secara lokal.",
+    solution:
+      "Membangun demo terminal berbasis web yang mensimulasikan perintah inti OS (scheduler, mutex, kas) sehingga alur eksekusi dan trade-off desain bisa dicoba langsung di browser.",
   },
   {
     id: "550e8400-e29b-41d4-a716-446655440002",
@@ -28,6 +33,11 @@ export const PROJECTS_DATA: readonly Project[] = [
     thumbnailPath: null,
     technicalHighlight:
       "Solver N-Queens 4x4/8x8 interaktif di browser. Menunjukkan konflik ratu secara visual dan langkah penyelesaian Min-Conflicts/Hill Climbing.",
+    category: "AI & Game Dev",
+    challenge:
+      "Membuat perbedaan perilaku algoritma local search terasa intuitif, bukan hanya berupa pseudocode atau output teks statis.",
+    solution:
+      "Menghadirkan visualisasi papan N-Queens interaktif yang menampilkan konflik, langkah perbaikan, dan hasil akhir sehingga pengguna bisa membandingkan pendekatan algoritma secara langsung.",
   },
   {
     id: "550e8400-e29b-41d4-a716-446655440003",
@@ -40,6 +50,11 @@ export const PROJECTS_DATA: readonly Project[] = [
     thumbnailPath: null,
     technicalHighlight:
       "Simulator event OS acak + kartu aksi yang memengaruhi CPU, memori, dan stabilitas sistem. Menunjukkan trade-off keputusan manajemen resource.",
+    category: "Web & Full-Stack",
+    challenge:
+      "Menerjemahkan konsep abstrak manajemen resource OS menjadi pengalaman yang cepat dipahami dan tetap menarik untuk dicoba.",
+    solution:
+      "Merancang game/simulator berbasis web dengan event acak dan kartu aksi yang memberi feedback langsung ke metrik CPU, memori, dan stabilitas sistem.",
   },
   {
     id: "550e8400-e29b-41d4-a716-446655440004",
@@ -52,5 +67,10 @@ export const PROJECTS_DATA: readonly Project[] = [
     thumbnailPath: null,
     technicalHighlight:
       "Demo lookup key-value, perhitungan index bucket (hash mod), dan penanganan collision chain untuk memahami perilaku HashMap.",
+    category: "Systems & OS",
+    challenge:
+      "Menunjukkan cara kerja HashMap (hashing, bucket index, collision) secara visual agar mudah diverifikasi tanpa membaca kode C++ saja.",
+    solution:
+      "Membuat demo lookup interaktif yang memperlihatkan proses hitung index dan kondisi bucket/collision sehingga perilaku struktur data bisa diamati langkah demi langkah.",
   },
 ] as const;

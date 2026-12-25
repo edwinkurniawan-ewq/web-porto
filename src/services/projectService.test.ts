@@ -67,6 +67,9 @@ describe("projectService", () => {
       sourceRepoUrl: "https://github.com/devportfolio-id/external",
       thumbnailPath: null,
       technicalHighlight: "Highlight",
+      category: "Web & Full-Stack",
+      challenge: "Challenge",
+      solution: "Solution",
     });
 
     vi.spyOn(globalThis, "fetch").mockResolvedValue(

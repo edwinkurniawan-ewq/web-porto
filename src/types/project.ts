@@ -1,3 +1,5 @@
+﻿export type ProjectCategory = "Systems & OS" | "AI & Game Dev" | "Web & Full-Stack";
+
 export interface Project {
   id: string;
   title: string;
@@ -7,6 +9,9 @@ export interface Project {
   sourceRepoUrl: string;
   thumbnailPath: string | null;
   technicalHighlight: string;
+  category: ProjectCategory;
+  challenge: string;
+  solution: string;
 }
 
 export interface ProjectFilter {

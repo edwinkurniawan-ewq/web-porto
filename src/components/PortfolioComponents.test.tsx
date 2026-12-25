@@ -1,8 +1,32 @@
 ﻿import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PortfolioPage } from "@/components/PortfolioPage";
 
-describe("Portfolio page (revamp)", () => {
+class MockIntersectionObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() { return []; }
+}
+
+describe("Portfolio page (editorial bento)", () => {
+  beforeEach(() => {
+    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+    // jsdom canvas getContext is not implemented; portfolio only uses it for decorative backdrop.
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+    // theme init script expects matchMedia
+    window.matchMedia = window.matchMedia || ((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+  });
+
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
@@ -14,78 +38,63 @@ describe("Portfolio page (revamp)", () => {
     expect(
       screen.getByRole("heading", { name: /Edwin Kurniawan/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/@edwinkurniawan-ewq/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/@edwinkurniawan-ewq/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Informatika ITK Angkatan 2025/i)).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /LIHAT_PROYEK/i }),
-    ).toHaveAttribute("href", "#projects");
-    expect(screen.getByRole("link", { name: /^GITHUB$/i })).toHaveAttribute(
+      screen.getByRole("button", { name: /Lihat studi kasus/i }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Say hi/i })[0]).toHaveAttribute(
       "href",
       "https://github.com/edwinkurniawan-ewq",
     );
   });
 
-  it("renders all 4 project cards with repo links and demo buttons", () => {
+  it("renders all 4 project cards with repo links and inspect buttons", () => {
     render(<PortfolioPage />);
 
     expect(screen.getByRole("heading", { name: "Wowit OS" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "N-Queens Visual Novel" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "N-Queens Visual Novel" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Kernel Chaos" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "HashMap NIM Dictionary" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "HashMap NIM Dictionary" })).toBeInTheDocument();
 
-    const demoButtons = screen.getAllByRole("button", { name: /COBA_DEMO/i });
-    expect(demoButtons).toHaveLength(4);
+    const inspectButtons = screen.getAllByRole("button", { name: /Buka case study/i });
+    expect(inspectButtons).toHaveLength(4);
 
-    const repoLinks = screen.getAllByRole("link", { name: /REPO/i });
-    expect(repoLinks).toHaveLength(4);
-    expect(repoLinks[0]).toHaveAttribute(
-      "href",
-      "https://github.com/edwinkurniawan-ewq/mini-os",
-    );
+    const repoLinks = screen.getAllByRole("link", { name: /^Source$/i });
+    expect(repoLinks.length).toBeGreaterThanOrEqual(4);
+    expect(repoLinks[0]).toHaveAttribute("href", "https://github.com/edwinkurniawan-ewq/mini-os");
   });
 
-  it("opens and closes an interactive demo modal", async () => {
+  it("opens case study modal with interactive demo iframe and challenge/solution", async () => {
     render(<PortfolioPage />);
 
-    const demoButtons = screen.getAllByRole("button", { name: /COBA_DEMO/i });
-    fireEvent.click(demoButtons[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /Buka case study/i })[0]);
 
-    expect(
-      screen.getByRole("dialog", { name: /Demo: Wowit OS/i }),
-    ).toBeInTheDocument();
-    const iframe = screen.getByTitle("Demo interaktif Wowit OS");
+    expect(screen.getByRole("dialog", { name: /Case study: Wowit OS/i })).toBeInTheDocument();
+    const iframe = screen.getByTitle("Demo interaktif Wowit OS") as HTMLIFrameElement;
     expect(iframe).toHaveAttribute("src", "/demos/wowit-os.html");
     expect(iframe.getAttribute("sandbox")).toContain("allow-scripts");
 
-    fireEvent.click(screen.getByRole("button", { name: /Tutup modal demo/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /The Challenge & Solution/i }));
+    expect(screen.getByText("The Challenge")).toBeInTheDocument();
+    expect(screen.getByText("The Solution")).toBeInTheDocument();
 
+    fireEvent.click(screen.getAllByRole("button", { name: "Tutup modal" })[1]);
     await waitFor(() => {
-      expect(
-        screen.queryByRole("dialog", { name: /Demo: Wowit OS/i }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole("dialog", { name: /Case study: Wowit OS/i })).not.toBeInTheDocument();
     });
   });
 
-  it("renders certifications and about/stack sections", () => {
+  it("renders credentials, milestones, and keyboard help", () => {
     render(<PortfolioPage />);
 
-    expect(
-      screen.getByRole("heading", { name: /Sertifikasi/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Belajar Membuat Aplikasi Android untuk Pemula"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Spec-Driven Development with Kiro"),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /S1 Informatika ITK/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/Staf BUMH HMIF ITK/i).length).toBeGreaterThan(0);
+    expect(screen.getByText("Belajar Membuat Aplikasi Android untuk Pemula")).toBeInTheDocument();
+    expect(screen.getByText(/Spec-Driven Development with Kiro/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Perjalanan yang/i })).toBeInTheDocument();
 
-    expect(
-      screen.getByRole("heading", { name: /Membangun dari level rendah ke antarmuka/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Staf BUMH HMIF ITK Kabinet SOURCE")).toBeInTheDocument();
-    expect(screen.getByText(/Memperdalam systems programming/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Buka bantuan navigasi keyboard/i }));
+    expect(screen.getByRole("dialog", { name: /Keyboard shortcuts/i })).toBeInTheDocument();
   });
 });

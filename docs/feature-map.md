@@ -1,4 +1,4 @@
-# Flow Aplikasi: website untuk kumpulan portofolio pribadi: Bisa demo projek
+﻿# Flow Aplikasi: Editorial & Interactive Bento Portfolio
 
 ## Diagram Alur Pengguna (Mermaid)
 
@@ -6,31 +6,48 @@
 flowchart TD
   %% Nodes
   s(["Buka portofolio"]):::terminal
-  k["Pilih proyek demo"]
-  d["Muat iframe demo"]
-  c["Coba fitur langsung"]
-  b{"Demo berhasil?"}:::decision
-  e1(["Lihat kode sumber"]):::terminal
-  e2(["Ganti proyek lain"]):::terminal
+  h["Lihat hero + identitas"]
+  n{"Navigasi?"}:::decision
+  w["Buka 01 · Featured Studies"]
+  f["Filter kategori proyek"]
+  c["Pilih kartu proyek"]
+  m["Buka modal case study"]
+  t{"Tab dipilih?"}:::decision
+  d["Coba Interactive Demo (iframe /demos/*.html)"]
+  cs["Baca The Challenge & The Solution"]
+  src(["Buka View Source / repo"]):::terminal
+  ts["Lihat Tech Stack & Expertise"]
+  ec["Lihat Education, Credentials & Milestones"]
+  contact(["Klik Say hi ↗"]):::terminal
 
-  %% Edges / Relations
-  s --> k
-  k --> d
-  d --> c
-  c --> b
-  b -->|Ya| e1
-  b -->|Tidak| e2
+  %% Edges
+  s --> h
+  h --> n
+  n -->|Navbar/scroll| w
+  n -->|Navbar/scroll| ts
+  n -->|Navbar/scroll| ec
+  n -->|CTA| contact
+  w --> f
+  f --> c
+  c --> m
+  m --> t
+  t -->|Interactive Demo| d
+  t -->|Case Study| cs
+  d --> src
+  cs --> src
 
-  %% Visual Styling
-  classDef terminal fill:#2a706b,stroke:#1f5550,color:#ffffff,stroke-width:2px;
-  classDef decision fill:#fdecea,stroke:#e0605c,color:#1f2421,stroke-width:2px;
+  %% Styling
+  classDef terminal fill:#1f1f1f,stroke:#525252,color:#f5f5f4,stroke-width:1.5px;
+  classDef decision fill:#eceae7,stroke:#a8a29e,color:#0a0a0a,stroke-width:1.5px;
 ```
 
 ## Langkah Alur
-1. Buka portofolio (Mulai)
-2. Pilih proyek demo (Langkah)
-3. Muat iframe demo (Langkah)
-4. Coba fitur langsung (Langkah)
-5. Demo berhasil? (Keputusan)
-6. Lihat kode sumber (Selesai)
-7. Ganti proyek lain (Selesai)
+1. Pengunjung membuka portofolio (hero tampil dengan identitas Edwin dan ASCII matrix background).
+2. Pengunjung memakai floating pill navbar / scroll / keyboard (`Tab`, `?`) untuk berpindah section.
+3. Pengunjung mengaktifkan toggle `DARK/LIGHT` bila ingin mengganti tema.
+4. Di `01 · Featured Studies`, pengunjung memfilter kategori (`All`, `Systems & OS`, `AI & Game Dev`, `Web & Full-Stack`).
+5. Pengunjung memilih proyek lalu klik `Inspect` / `Live Demo`.
+6. Modal case study terbuka; pengunjung mencoba demo lokal di tab `Interactive Demo` (iframe `/demos/*.html`) atau membaca `The Challenge` dan `The Solution`.
+7. Pengunjung membuka `View Source` untuk melihat repo, atau menutup modal dan lanjut ke section lain.
+8. Pengunjung meninjau `Tech Stack & Expertise`, lalu `Education, Credentials & Milestones`.
+9. Pengunjung menghubungi lewat `Say hi ↗` (selesai).

@@ -1,19 +1,35 @@
-# Panduan Arsitektur & Aturan Teknis: website untuk kumpulan portofolio pribadi: Bisa demo projek
+﻿# Panduan Arsitektur & Aturan Teknis: Editorial & Interactive Bento Portfolio
 
 ## Pilihan Teknologi (Tech Stack)
-- **Fullstack Framework**: Next.js
-- **Frontend**: Next.js
-- **Backend**: Fullstack (API di Next.js)
-- **Database**: Belum diputuskan
+- **Fullstack Framework**: Next.js (App Router)
+- **Frontend**: Next.js + React + TypeScript
+- **Styling**: Tailwind CSS v4 dengan token di `docs/design.md` (CSS variables / `@theme`)
+- **Font**: `next/font` Google Fonts — Instrument Serif, Inter, JetBrains Mono
+- **Backend**: Fullstack (API di Next.js) hanya bila diperlukan; konten MVP hardcoded
+- **Database**: Tidak ada (konten lokal/hardcoded)
 - **Deploy**: Vercel
-- **Pola Arsitektur**: fullstack
+- **Pola Arsitektur**: fullstack ringan, content-driven
 
-## Keputusan Spesifikasi & Pertanyaan Terjawab
-- **Siapa yang akan melihat portofolio ini?**: Rekan developer
-- **Apa aksi utama pengunjung di halaman demo?**: Coba fitur langsung
-- **Bagaimana cara menampilkan demo tanpa instalasi?**: Embed iframe eksternal
+## Keputusan Spesifikasi & Arah Produk
+- **Identitas pemilik**: Edwin Kurniawan Eka Julianda (@edwinkurniawan-ewq), Informatika ITK Angkatan 2025, Balikpapan.
+- **Target pengunjung**: rekan developer, kolaborator, recruiter/reviewer teknis.
+- **Aksi utama pengunjung**: menjelajah section portofolio, memfilter studi kasus, membuka case study modal, dan mencoba demo interaktif langsung.
+- **Cara demo tanpa instalasi**: demo HTML lokal di `public/demos/*.html` dirender melalui iframe di tab `Interactive Demo` dalam modal case study.
+- **Sumber konten proyek**: `src/data/projects.ts` (4 proyek).
+- **Arah visual**: Editorial Minimalism, anti AI-slop, Dark/Light mode (`#0a0a0a` / `#f5f5f4`), tipografi Instrument Serif + Inter + JetBrains Mono.
+
+## Struktur Halaman (Target)
+1. **Floating Pill Navbar** (tengah atas): Home, Work, Tech Stack, Expertise, Credentials, Milestones, toggle DARK/LIGHT, Say hi ↗.
+2. **Keyboard Nav widget** (kiri bawah): `Keyboard Nav: Tab / ?`.
+3. **Hero**: ASCII matrix background samar, identitas kiri, Graphite Portrait Card (`/profile.jpg`, grayscale -> color on hover/click) kanan.
+4. **01 · Featured Studies**: bento grid 2 kolom, filter `All / Systems & OS / AI & Game Dev / Web & Full-Stack`, modal case study (tab Interactive Demo iframe + The Challenge + The Solution).
+5. **02 · Tech Stack & Expertise**: ikon + filter/tab teknologi, daftar expertise 01–04 baris horizontal tipis.
+6. **03 · Education, Credentials & Milestones**: S1 Informatika ITK, Staf BUMH HMIF ITK Kabinet SOURCE, grid sertifikasi Dicoding, Events & Milestones dengan partikel garis vertikal cahaya halus.
 
 ## Konvensi Rekayasa Perangkat Lunak
 1. **Keterbacaan**: Utamakan kode yang jelas dan memiliki kepemilikan layer yang tegas.
-2. **Keamanan Boundary**: Validasi semua input pengguna di API boundary (server-side).
+2. **Keamanan Boundary**: Validasi semua input pengguna di API boundary (server-side). Iframe demo lokal dibatasi dengan `sandbox` yang aman.
 3. **Konsistensi Gaya**: Ikuti pola penamaan file dan struktur folder yang sudah ada di codebase.
+4. **Token-only styling**: Jangan hardcode hex/ukuran acak di komponen; gunakan token dari `docs/design.md`.
+5. **Aksesibilitas**: keyboard nav, focus-visible, aria state untuk toggle/filter/tab/modal, `prefers-reduced-motion`.
+6. **Performa**: animasi halus secukupnya; hindari efek berat yang tidak perlu.
