@@ -50,7 +50,7 @@ describe("validation and URL security boundaries", () => {
       const parsed = projectSchema.safeParse(project);
       expect(parsed.success).toBe(true);
 
-      if (!isExternalDemoUrl(project.demoUrl)) {
+      if (project.demoUrl && !isExternalDemoUrl(project.demoUrl)) {
         const demoFile = path.join(
           process.cwd(),
           "public",

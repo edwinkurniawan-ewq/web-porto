@@ -19,11 +19,11 @@ describe("projectService", () => {
 
     const filteredByTech = listProjects({ tech: "python" });
     expect(filteredByTech.projects.length).toBe(1);
-    expect(filteredByTech.projects[0].title).toContain("N-Queens");
+    expect(filteredByTech.projects[0].title).toBe("Tsaritsa: Searching for Gnosis");
 
-    const filteredByQuery = listProjects({ q: "kernel" });
+    const filteredByQuery = listProjects({ q: "e-payroll" });
     expect(filteredByQuery.projects.length).toBe(1);
-    expect(filteredByQuery.projects[0].title).toContain("Kernel Chaos");
+    expect(filteredByQuery.projects[0].title).toBe("Sistem Karyawan PT AIYAIYA");
   });
 
   it("rejects overly long query filters with ValidationError", () => {
@@ -38,7 +38,7 @@ describe("projectService", () => {
     expect(detail.project.title).toBe("Wowit OS");
     expect(detail.adjacentProjects.previous).not.toBeNull();
     expect(detail.adjacentProjects.next).not.toBeNull();
-    expect(detail.otherProjects.length).toBe(3);
+    expect(detail.otherProjects.length).toBe(5);
   });
 
   it("throws ValidationError on non-UUID ID and NotFoundError on unknown UUID", () => {
@@ -55,6 +55,15 @@ describe("projectService", () => {
     expect(result.originType).toBe("local");
     expect(result.embeddable).toBe(true);
     expect(result.statusCode).toBe(200);
+  });
+
+  it("reports repo-only projects as non-embeddable without making network calls", async () => {
+    const result = await checkDemoAvailability(
+      "550e8400-e29b-41d4-a716-446655440004",
+    );
+    expect(result.demoUrl).toBeNull();
+    expect(result.embeddable).toBe(false);
+    expect(result.reason).toContain("repo-only");
   });
 
   it("detects blocked X-Frame-Options headers on external demo URLs", async () => {

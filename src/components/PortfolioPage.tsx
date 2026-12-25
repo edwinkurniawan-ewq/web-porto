@@ -75,11 +75,80 @@ const EXPERTISE = [
   },
 ];
 
+/** Isi dengan nomor WhatsApp aktif (format internasional tanpa tanda +, mis. 6281234567890). */
+const WHATSAPP_NUMBER = "6285754562100";
+const CREDENTIAL_ARCHIVE_URL =
+  "https://drive.google.com/drive/folders/1lYuHFId_FbLxYtvJ8JDDghVnh5pWtaLn?usp=sharing";
+const GITHUB_PROFILE_URL = "https://github.com/edwinkurniawan-ewq";
+const INSTAGRAM_PROFILE_URL = "https://instagram.com/fang_sanz";
+
 const CERTIFICATIONS = [
-  { title: "Belajar Membuat Aplikasi Android untuk Pemula", issuer: "Dicoding Indonesia", year: "2026" },
-  { title: "Memulai Pemrograman dengan Kotlin", issuer: "Dicoding Indonesia", year: "2026" },
-  { title: "Belajar Machine Learning untuk Pemula", issuer: "Dicoding Indonesia", year: "2026" },
-  { title: "Spec-Driven Development with Kiro", issuer: "Dicoding / AWS AI Academy", year: "2026" },
+  {
+    title: "Belajar Dasar Cloud dan Gen AI di AWS",
+    issuer: "Dicoding Indonesia",
+    date: "01 September 2026",
+    url: "https://www.dicoding.com/certificates/L4PQW4WGQPO1",
+  },
+  {
+    title: "Spec-Driven Development dengan Kiro",
+    issuer: "Dicoding Indonesia",
+    date: "21 Agustus 2026",
+    url: "https://www.dicoding.com/certificates/JMZVLMVVOXN9",
+  },
+  {
+    title: "Memulai Pemrograman Dengan Java",
+    issuer: "Dicoding Indonesia",
+    date: "30 Juni 2026",
+    url: "https://www.dicoding.com/certificates/NVP7N2QLRZR0",
+  },
+  {
+    title: "Memulai Pemrograman dengan Kotlin",
+    issuer: "Dicoding Indonesia",
+    date: "27 Juni 2026",
+    url: "https://www.dicoding.com/certificates/GRX5W881RZ0M",
+  },
+  {
+    title: "Belajar Membuat Aplikasi Android untuk Pemula",
+    issuer: "Dicoding Indonesia",
+    date: "27 Juni 2026",
+    url: "https://www.dicoding.com/certificates/72ZDJN6KJZYW",
+  },
+  {
+    title: "Belajar Machine Learning untuk Pemula",
+    issuer: "Dicoding Indonesia",
+    date: "25 Juni 2026",
+    url: "https://www.dicoding.com/certificates/81P2ORO6QZOY",
+  },
+  {
+    title: "Belajar Dasar Pengembangan Aplikasi Mobile",
+    issuer: "Dicoding Indonesia",
+    date: "22 Juni 2026",
+    url: "https://www.dicoding.com/certificates/ERZRLO40NZYV",
+  },
+  {
+    title: "Memulai Pemrograman dengan Python",
+    issuer: "Dicoding Indonesia",
+    date: "26 Mei 2026",
+    url: "https://www.dicoding.com/certificates/QLZ99ON72Z5D",
+  },
+  {
+    title: "Introduction to Financial Literacy",
+    issuer: "Dicoding Indonesia",
+    date: "27 April 2026",
+    url: "https://www.dicoding.com/certificates/KEXLQ786WPG2",
+  },
+  {
+    title: "Belajar Dasar AI",
+    issuer: "Dicoding Indonesia",
+    date: "22 April 2026",
+    url: "https://www.dicoding.com/certificates/GRX5W4M7YZ0M",
+  },
+  {
+    title: "Memulai Pemrograman Dengan C",
+    issuer: "Dicoding Indonesia",
+    date: "08 Juni 2024",
+    url: "https://www.dicoding.com/certificates/RVZKRW67OPD5",
+  },
 ];
 
 const MILESTONES = [
@@ -362,7 +431,12 @@ function GraphitePortrait() {
           aria-pressed={color}
           aria-label={color ? "Tampilkan foto grayscale" : "Tampilkan foto berwarna"}
         >
-          <div className="relative aspect-[6/7] min-h-[360px] overflow-hidden rounded-[10px] bg-bg-muted">
+          <div
+            className={`relative aspect-[6/7] min-h-[360px] overflow-hidden rounded-[10px] bg-bg-muted [&_img]:transition-[filter] [&_img]:duration-300 ${
+              color ? "[&_img]:grayscale-0" : "[&_img]:grayscale group-hover:[&_img]:grayscale-0"
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- Render langsung sesuai spesifikasi Graphite Portrait Card */}
             <img src="/profile.jpg" alt="Edwin Kurniawan Eka Julianda" className="w-full h-full object-cover" />
             <motion.div
               className="pointer-events-none absolute inset-0"
@@ -396,7 +470,7 @@ function ProjectBentoCard({
 }: {
   project: Project;
   index: number;
-  onOpen: (p: Project) => void;
+  onOpen: (p: Project, tab?: CaseStudyTab) => void;
   buttonRef: (el: HTMLButtonElement | null) => void;
 }) {
   const reduced = useReducedMotion();
@@ -428,7 +502,7 @@ function ProjectBentoCard({
       onPointerMove={handleMove}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      className="group relative flex min-h-[280px] flex-col justify-between overflow-hidden rounded-[16px] border border-border bg-bg-elevated p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-border-strong sm:p-6"
+      className="group relative flex h-full min-h-[280px] flex-col justify-between overflow-hidden rounded-[16px] border border-border bg-bg-elevated p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-border-strong sm:p-6"
     >
       <motion.div
         className="pointer-events-none absolute inset-0"
@@ -437,13 +511,20 @@ function ProjectBentoCard({
       />
       <div className="relative z-10">
         <div className="mb-5 flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono text-[10px] tracking-[0.14em] text-fg-subtle">{String(index + 1).padStart(2, "0")}</span>
             <span className="rounded-[9999px] border border-border px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] uppercase text-fg-muted">
               {project.category}
             </span>
+            {project.statusBadge ? (
+              <span className="rounded-[9999px] border border-border-strong bg-bg/80 px-2.5 py-1 font-mono text-[9px] tracking-[0.08em] text-fg">
+                {project.statusBadge}
+              </span>
+            ) : null}
           </div>
-          <span className="font-mono text-[9px] tracking-[0.08em] text-fg-subtle">{project.techStack.slice(0, 2).join(" · ")}</span>
+          <span className="hidden font-mono text-[9px] tracking-[0.08em] text-fg-subtle sm:inline">
+            {project.techStack.slice(0, 2).join(" · ")}
+          </span>
         </div>
 
         <h3 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[32px]">{project.title}</h3>
@@ -459,23 +540,38 @@ function ProjectBentoCard({
       </div>
 
       <div className="relative z-10 mt-8 flex flex-wrap items-center gap-2 border-t border-border pt-5">
+        {project.demoUrl ? (
+          <button
+            onClick={() => onOpen(project, "demo")}
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
+            aria-label={`Coba demo ${project.title}`}
+          >
+            <span>Coba Demo</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        ) : null}
         <button
           ref={buttonRef}
-          onClick={() => onOpen(project)}
-          className="inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
+          onClick={() => onOpen(project, "case")}
+          className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] px-4 font-mono text-[10px] tracking-[0.12em] transition-colors duration-200 ${
+            project.demoUrl
+              ? "border border-border text-fg-muted hover:border-border-strong hover:text-fg"
+              : "bg-accent text-accent-fg hover:-translate-y-px"
+          }`}
           aria-label={`Buka case study ${project.title}`}
         >
-          <span>Inspect / Live Demo</span>
-          <span aria-hidden="true">↗</span>
+          <span>Studi Kasus</span>
         </button>
         <a
           href={project.sourceRepoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+          aria-label={`Lihat di GitHub: ${project.title}`}
         >
-          <span>Source</span>
-          <ArrowUpRight size={13} />
+          <GitHubIcon size={13} />
+          <span>Lihat di GitHub</span>
+          <span aria-hidden="true">↗</span>
         </a>
       </div>
     </motion.article>
@@ -531,6 +627,7 @@ export function PortfolioPage() {
   const [caseTab, setCaseTab] = useState<CaseStudyTab>("demo");
   const [showHelp, setShowHelp] = useState(false);
   const [openExpertise, setOpenExpertise] = useState<string>("01");
+  const [copiedNumber, setCopiedNumber] = useState(false);
 
   const sectionRefs = useRef<Record<SectionId, HTMLElement | null>>({
     home: null,
@@ -604,12 +701,27 @@ export function PortfolioPage() {
     return PROJECTS_DATA.filter((p) => p.category === activeCategory);
   }, [activeCategory]);
 
-  const openProject = useCallback((project: Project) => {
+  const openProject = useCallback((project: Project, tab?: CaseStudyTab) => {
     setSelectedProject(project);
-    setCaseTab("demo");
+    setCaseTab(tab ?? (project.demoUrl ? "demo" : "case"));
   }, []);
 
   const closeProject = useCallback(() => setSelectedProject(null), []);
+
+  useEffect(() => {
+    if (!copiedNumber) return;
+    const timer = window.setTimeout(() => setCopiedNumber(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copiedNumber]);
+
+  const handleCopyNumber = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(WHATSAPP_NUMBER);
+      setCopiedNumber(true);
+    } catch {
+      setCopiedNumber(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (selectedProject) {
@@ -753,7 +865,7 @@ export function PortfolioPage() {
                 {mounted ? (displayTheme === "dark" ? "LIGHT" : "DARK") : "THEME"}
               </button>
               <a
-                href="https://github.com/edwinkurniawan-ewq"
+                href={GITHUB_PROFILE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-9 items-center gap-2 rounded-[9999px] bg-accent px-3.5 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px sm:px-4"
@@ -817,6 +929,8 @@ export function PortfolioPage() {
               <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] tracking-[0.08em] text-fg-muted">
                 <span className="text-fg">@edwinkurniawan-ewq</span>
                 <span className="text-fg-subtle" aria-hidden="true">/</span>
+                <span>NIM 11251082</span>
+                <span className="text-fg-subtle" aria-hidden="true">/</span>
                 <span>Informatika ITK Angkatan 2025</span>
                 <span className="text-fg-subtle" aria-hidden="true">/</span>
                 <span>Balikpapan</span>
@@ -825,8 +939,10 @@ export function PortfolioPage() {
 
             <Reveal delay={0.24} y={14}>
               <p className="mt-8 max-w-[560px] font-sans text-[15px] leading-[1.85] text-fg-muted sm:text-base">
-                Mahasiswa Informatika yang suka membangun dari fondasi: <span className="text-fg">systems programming</span>,{" "}
-                <span className="text-fg">game/algorithm</span>, dan <span className="text-fg">web engineering</span>. Di sini kamu bisa coba demo proyek langsung.
+                Mahasiswa Informatika <span className="text-fg">Institut Teknologi Kalimantan Angkatan 2025 (NIM 11251082)</span>, Staf{" "}
+                <span className="text-fg">BUMH HMIF ITK Kabinet SOURCE</span>, berdomisili di Balikpapan. Suka membangun dari fondasi:{" "}
+                <span className="text-fg">systems programming</span>, <span className="text-fg">game/algorithm</span>, dan{" "}
+                <span className="text-fg">web engineering</span>. Di sini kamu bisa coba demo proyek langsung.
               </p>
             </Reveal>
 
@@ -840,7 +956,7 @@ export function PortfolioPage() {
                   <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
                 </button>
                 <a
-                  href="https://github.com/edwinkurniawan-ewq"
+                  href={GITHUB_PROFILE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex h-11 items-center gap-3 rounded-[9999px] border border-border px-6 font-mono text-[11px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
@@ -854,9 +970,9 @@ export function PortfolioPage() {
             <Reveal delay={0.36} y={14}>
               <div className="mt-14 grid max-w-[460px] grid-cols-3 gap-px border border-border bg-border">
                 {[
-                  { k: "Fokus", v: "Systems / Web" },
+                  { k: "NIM", v: "11251082" },
+                  { k: "Peran", v: "Staf BUMH HMIF ITK" },
                   { k: "Base", v: "Balikpapan" },
-                  { k: "Status", v: "Open to learn" },
                 ].map((s) => (
                   <div key={s.k} className="bg-bg px-4 py-3">
                     <p className="font-mono text-[9px] tracking-[0.14em] uppercase text-fg-subtle">{s.k}</p>
@@ -897,7 +1013,7 @@ export function PortfolioPage() {
               </Reveal>
               <Reveal delay={0.12}>
                 <p className="mt-4 max-w-[620px] text-sm leading-7 text-fg-muted sm:text-[15px]">
-                  Bukan sekadar screenshot. Pilih proyek, buka case study, lalu jalankan demonya di browser.
+                  6 proyek asli: coba demo langsung di browser, baca studi kasus, atau buka repositori GitHub-nya dari kartu.
                 </p>
               </Reveal>
             </div>
@@ -932,7 +1048,7 @@ export function PortfolioPage() {
             </div>
           </Reveal>
 
-          <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2" stagger={0.1}>
+          <Stagger className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2" stagger={0.1}>
             {filteredProjects.map((project, index) => (
               <ProjectBentoCard
                 key={project.id}
@@ -1104,62 +1220,102 @@ export function PortfolioPage() {
         className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24"
       >
         <div className="mx-auto max-w-[1200px]">
-          <div className="mb-10">
-            <Reveal>
-              <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
-                <span className="text-fg">03</span>
-                <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
-                <span>Education &amp; Credentials</span>
-              </p>
-            </Reveal>
-            <Reveal delay={0.06}>
-              <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
-                Latar belakang &amp; <span className="italic text-fg-muted">bukti belajar.</span>
-              </h2>
+          <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <Reveal>
+                <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
+                  <span className="text-fg">03</span>
+                  <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
+                  <span>Education &amp; Credentials</span>
+                </p>
+              </Reveal>
+              <Reveal delay={0.06}>
+                <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
+                  Latar belakang &amp; <span className="italic text-fg-muted">bukti belajar.</span>
+                </h2>
+              </Reveal>
+            </div>
+            <Reveal delay={0.1} y={10}>
+              <a
+                href={CREDENTIAL_ARCHIVE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+              >
+                <span>Arsip PDF Drive</span>
+                <span aria-hidden="true">↗</span>
+              </a>
             </Reveal>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[.85fr_1.15fr]">
-            <Reveal delay={0.08} y={20} className="h-full">
-              <div className="h-full rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
-                <p className="meta-label mb-6 text-fg-subtle">Education / Role</p>
-                <div className="space-y-8">
+          <Reveal delay={0.08} y={18}>
+            <div className="mb-8 rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
+              <p className="meta-label mb-6 text-fg-subtle">About Me / Education &amp; Role</p>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-10">
+                <div>
+                  <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">2025 — Sekarang</p>
+                  <h3 className="mt-2 font-display text-[28px] leading-[1.15] tracking-[-0.01em] text-fg">S1 Informatika ITK</h3>
+                  <p className="mt-2 text-sm leading-7 text-fg-muted">
+                    Institut Teknologi Kalimantan, Angkatan 2025 · NIM <span className="text-fg">11251082</span>. Berdomisili di Balikpapan, Kalimantan Timur.
+                  </p>
+                </div>
+                <div className="border-t border-border pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-10">
+                  <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">Organisasi</p>
+                  <h3 className="mt-2 font-display text-[24px] leading-[1.2] tracking-[-0.01em] text-fg">Staf BUMH HMIF ITK</h3>
+                  <p className="mt-1 font-sans text-sm text-fg-muted">Kabinet SOURCE</p>
+                  <p className="mt-3 text-sm leading-7 text-fg-muted">
+                    Berkontribusi pada kegiatan dan operasional himpunan mahasiswa Informatika ITK.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.12} y={16}>
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="meta-label text-fg-subtle">Dicoding Credentials</p>
+                <p className="mt-1 font-mono text-[11px] tracking-[0.06em] text-fg-muted">
+                  {CERTIFICATIONS.length} Sertifikat Terverifikasi
+                </p>
+              </div>
+              <a
+                href={CREDENTIAL_ARCHIVE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:text-fg"
+              >
+                Arsip PDF Drive ↗
+              </a>
+            </div>
+          </Reveal>
+
+          <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" stagger={0.04}>
+            {CERTIFICATIONS.map((cert, i) => (
+              <StaggerItem key={cert.url} className="h-full">
+                <div className="flex h-full flex-col justify-between rounded-[16px] border border-border bg-bg-elevated p-5 transition-colors duration-200 hover:border-border-strong">
                   <div>
-                    <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">2025 — Sekarang</p>
-                    <h3 className="mt-2 font-display text-[28px] leading-[1.15] tracking-[-0.01em] text-fg">S1 Informatika ITK</h3>
-                    <p className="mt-2 text-sm leading-7 text-fg-muted">Institut Teknologi Kalimantan, Angkatan 2025. Balikpapan, Kalimantan Timur.</p>
+                    <div className="mb-4 flex items-start justify-between gap-3">
+                      <span className="font-mono text-[10px] tracking-[0.12em] text-fg-subtle">CRED_{String(i + 1).padStart(2, "0")}</span>
+                      <span className="font-mono text-[10px] tracking-[0.04em] text-fg-muted">{cert.date}</span>
+                    </div>
+                    <h3 className="font-sans text-[14px] font-medium leading-6 text-fg">{cert.title}</h3>
+                    <p className="mt-2 font-mono text-[10px] tracking-[0.04em] text-fg-subtle">{cert.issuer}</p>
                   </div>
-                  <div className="border-t border-border pt-6">
-                    <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">Organisasi</p>
-                    <h3 className="mt-2 font-display text-[24px] leading-[1.2] tracking-[-0.01em] text-fg">Staf BUMH HMIF ITK</h3>
-                    <p className="mt-1 font-sans text-sm text-fg-muted">Kabinet SOURCE</p>
-                    <p className="mt-3 text-sm leading-7 text-fg-muted">Berkontribusi pada kegiatan dan operasional himpunan mahasiswa Informatika ITK.</p>
-                  </div>
+                  <a
+                    href={cert.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex items-center gap-1.5 self-start font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:text-fg"
+                    aria-label={`Verifikasi sertifikat ${cert.title}`}
+                  >
+                    <span>Verifikasi</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
                 </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.14} y={20} className="h-full">
-              <div className="h-full rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
-                <div className="mb-6 flex items-end justify-between gap-4">
-                  <p className="meta-label text-fg-subtle">Dicoding Credentials</p>
-                  <p className="font-mono text-[10px] tracking-[0.08em] text-fg-subtle">{CERTIFICATIONS.length} items</p>
-                </div>
-                <Stagger className="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2" stagger={0.06}>
-                  {CERTIFICATIONS.map((cert, i) => (
-                    <StaggerItem key={cert.title} className="bg-bg-elevated p-4 sm:p-5">
-                      <div className="mb-4 flex items-start justify-between gap-3">
-                        <span className="font-mono text-[10px] tracking-[0.12em] text-fg-subtle">CRED_{String(i + 1).padStart(2, "0")}</span>
-                        <span className="font-mono text-[10px] tracking-[0.08em] text-fg-muted">{cert.year}</span>
-                      </div>
-                      <h3 className="font-sans text-[14px] font-medium leading-6 text-fg">{cert.title}</h3>
-                      <p className="mt-2 font-mono text-[10px] tracking-[0.04em] text-fg-muted">{cert.issuer}</p>
-                    </StaggerItem>
-                  ))}
-                </Stagger>
-              </div>
-            </Reveal>
-          </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
         </div>
       </section>
 
@@ -1239,7 +1395,7 @@ export function PortfolioPage() {
                 <p className="mt-2 text-sm text-fg-muted">Saya terbuka untuk kolaborasi, diskusi, dan kesempatan belajar.</p>
               </div>
               <a
-                href="https://github.com/edwinkurniawan-ewq"
+                href={GITHUB_PROFILE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-11 items-center gap-3 rounded-[9999px] bg-accent px-6 font-mono text-[11px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
@@ -1252,15 +1408,149 @@ export function PortfolioPage() {
         </div>
       </section>
 
+      {/* ---------------------------- ABOUT ME & KONTAK ---------------------------- */}
+      <section
+        id="contact"
+        className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24"
+      >
+        <div className="mx-auto max-w-[1200px]">
+          <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <Reveal>
+                <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
+                  <span className="text-fg">04</span>
+                  <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
+                  <span>About Me &amp; Kontak</span>
+                </p>
+              </Reveal>
+              <Reveal delay={0.06}>
+                <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
+                  Kenalan &amp; <span className="italic text-fg-muted">terhubung.</span>
+                </h2>
+              </Reveal>
+            </div>
+            <Reveal delay={0.1} y={10}>
+              <p className="max-w-[420px] text-sm leading-7 text-fg-muted">
+                Terbuka untuk diskusi proyek, kolaborasi, dan kesempatan belajar bersama.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.15fr]">
+            <Reveal delay={0.08} y={18} className="h-full">
+              <div className="flex h-full flex-col justify-between rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
+                <div>
+                  <p className="meta-label mb-6 text-fg-subtle">About Me</p>
+                  <h3 className="font-display text-[30px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[34px]">
+                    Edwin Kurniawan Eka Julianda
+                  </h3>
+                  <p className="mt-4 text-sm leading-7 text-fg-muted">
+                    Mahasiswa Informatika Institut Teknologi Kalimantan Angkatan 2025 dengan NIM{" "}
+                    <span className="text-fg">11251082</span>. Saat ini menjabat sebagai Staf BUMH HMIF ITK Kabinet SOURCE dan berdomisili di Balikpapan.
+                  </p>
+                </div>
+                <div className="mt-8 grid grid-cols-2 gap-px border border-border bg-border">
+                  {[
+                    { k: "NIM", v: "11251082" },
+                    { k: "Angkatan", v: "2025" },
+                    { k: "Organisasi", v: "BUMH HMIF ITK" },
+                    { k: "Domisili", v: "Balikpapan" },
+                  ].map((item) => (
+                    <div key={item.k} className="bg-bg px-4 py-3">
+                      <p className="font-mono text-[9px] tracking-[0.14em] uppercase text-fg-subtle">{item.k}</p>
+                      <p className="mt-1.5 font-sans text-[12px] text-fg">{item.v}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.14} y={18} className="h-full">
+              <div className="flex h-full flex-col rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
+                <div className="mb-6 flex items-end justify-between gap-4">
+                  <p className="meta-label text-fg-subtle">Kontak</p>
+                  <p className="font-mono text-[10px] tracking-[0.08em] text-fg-subtle">03 channels</p>
+                </div>
+                <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+                  <a
+                    href={GITHUB_PROFILE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-col justify-between rounded-[12px] border border-border bg-bg p-4 transition-colors hover:border-border-strong sm:col-span-2"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-fg-subtle">GitHub</p>
+                        <p className="mt-2 font-sans text-[15px] text-fg">@edwinkurniawan-ewq</p>
+                      </div>
+                      <GitHubIcon size={16} />
+                    </div>
+                    <p className="mt-4 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors group-hover:text-fg">
+                      Buka profil ↗
+                    </p>
+                  </a>
+
+                  <a
+                    href={INSTAGRAM_PROFILE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-col justify-between rounded-[12px] border border-border bg-bg p-4 transition-colors hover:border-border-strong"
+                  >
+                    <div>
+                      <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-fg-subtle">Instagram</p>
+                      <p className="mt-2 font-sans text-[15px] text-fg">@fang_sanz</p>
+                    </div>
+                    <p className="mt-4 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors group-hover:text-fg">
+                      Buka profil ↗
+                    </p>
+                  </a>
+
+                  <div className="flex flex-col justify-between rounded-[12px] border border-border bg-bg p-4">
+                    <div>
+                      <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-fg-subtle">WhatsApp</p>
+                      <p className="mt-2 font-sans text-[15px] text-fg">+{WHATSAPP_NUMBER}</p>
+                    </div>
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <a
+                        href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:text-fg"
+                      >
+                        Buka WhatsApp ↗
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleCopyNumber}
+                        className="rounded-[9999px] border border-border px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+                        aria-label="Salin nomor WhatsApp"
+                      >
+                        {copiedNumber ? "Tersalin ✓" : "Salin nomor"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
       <footer className="px-5 py-8 sm:px-6">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
             <p className="font-mono text-[11px] tracking-[0.14em] text-fg-muted">EDWIN KURNIAWAN EKA JULIANDA</p>
             <p className="font-mono text-[10px] tracking-[0.06em] text-fg-subtle">© 2026 · Built with Next.js · Deployed on Vercel</p>
           </div>
-          <div className="flex items-center gap-5">
-            <a href="https://github.com/edwinkurniawan-ewq" target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:text-fg">
+          <div className="flex flex-wrap items-center gap-5">
+            <a href={GITHUB_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:text-fg">
               GITHUB ↗
+            </a>
+            <a href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:text-fg">
+              INSTAGRAM ↗
+            </a>
+            <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:text-fg">
+              WHATSAPP ↗
             </a>
             <span className="font-mono text-[10px] tracking-[0.08em] text-fg-subtle">ITK / 2025</span>
           </div>
@@ -1311,7 +1601,9 @@ export function PortfolioPage() {
 
               <div className="flex items-center gap-2 border-b border-border px-4 py-3 sm:px-6" role="tablist" aria-label="Tab case study">
                 {([
-                  { id: "demo" as const, label: "Interactive Demo" },
+                  ...(selectedProject.demoUrl
+                    ? [{ id: "demo" as const, label: "Interactive Demo" }]
+                    : []),
                   { id: "case" as const, label: "The Challenge & Solution" },
                 ]).map((tab) => {
                   const active = caseTab === tab.id;
@@ -1351,25 +1643,46 @@ export function PortfolioPage() {
                       exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
                       transition={{ duration: reducedMotion ? 0 : 0.35, ease: EASE_EDITORIAL }}
                     >
-                      <div className="overflow-hidden rounded-[12px] border border-border bg-bg">
-                        <div className="flex items-center justify-between gap-3 border-b border-border bg-bg-muted/50 px-4 py-2.5">
-                          <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-fg-subtle">
-                            <span className="inline-block h-2 w-2 rounded-full bg-fg-muted/60" aria-hidden="true" />
-                            <span className="truncate">{selectedProject.demoUrl}</span>
+                      {selectedProject.demoUrl ? (
+                        <>
+                          <div className="overflow-hidden rounded-[12px] border border-border bg-bg">
+                            <div className="flex items-center justify-between gap-3 border-b border-border bg-bg-muted/50 px-4 py-2.5">
+                              <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-fg-subtle">
+                                <span className="inline-block h-2 w-2 rounded-full bg-fg-muted/60" aria-hidden="true" />
+                                <span className="truncate">{selectedProject.demoUrl}</span>
+                              </div>
+                              <a href={selectedProject.demoUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:text-fg">
+                                Open in new tab ↗
+                              </a>
+                            </div>
+                            <iframe
+                              src={selectedProject.demoUrl}
+                              title={`Demo interaktif ${selectedProject.title}`}
+                              className="block h-[58vh] min-h-[420px] w-full bg-bg sm:h-[62vh]"
+                              loading="lazy"
+                              sandbox="allow-scripts allow-forms allow-popups"
+                            />
                           </div>
-                          <a href={selectedProject.demoUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:text-fg">
-                            Open in new tab ↗
+                          <p className="mt-3 font-mono text-[10px] tracking-[0.04em] text-fg-subtle">Demo lokal berjalan di browser. Tanpa instalasi.</p>
+                        </>
+                      ) : (
+                        <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[12px] border border-border bg-bg px-6 py-10 text-center">
+                          <p className="meta-label text-fg-subtle">{selectedProject.statusBadge ?? "Repo-only"}</p>
+                          <p className="mt-3 max-w-[420px] text-sm leading-7 text-fg-muted">
+                            Proyek ini belum memiliki demo interaktif di browser. Buka repositori GitHub untuk melihat kode sumbernya.
+                          </p>
+                          <a
+                            href={selectedProject.sourceRepoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-6 inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg"
+                          >
+                            <GitHubIcon size={13} />
+                            <span>Lihat di GitHub</span>
+                            <span aria-hidden="true">↗</span>
                           </a>
                         </div>
-                        <iframe
-                          src={selectedProject.demoUrl}
-                          title={`Demo interaktif ${selectedProject.title}`}
-                          className="block h-[58vh] min-h-[420px] w-full bg-bg sm:h-[62vh]"
-                          loading="lazy"
-                          sandbox="allow-scripts allow-forms allow-popups"
-                        />
-                      </div>
-                      <p className="mt-3 font-mono text-[10px] tracking-[0.04em] text-fg-subtle">Demo lokal berjalan di browser. Tanpa instalasi.</p>
+                      )}
                     </motion.div>
                   ) : (
                     <motion.div
@@ -1402,10 +1715,12 @@ export function PortfolioPage() {
                           <p className="text-sm leading-7 text-fg-muted">{selectedProject.technicalHighlight}</p>
                         </div>
                         <div className="mt-8 flex flex-wrap gap-2">
-                          <button onClick={() => setCaseTab("demo")} className="inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg">
-                            <span>Coba Live Demo</span>
-                            <span aria-hidden="true">→</span>
-                          </button>
+                          {selectedProject.demoUrl ? (
+                            <button onClick={() => setCaseTab("demo")} className="inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg">
+                              <span>Coba Live Demo</span>
+                              <span aria-hidden="true">→</span>
+                            </button>
+                          ) : null}
                           <a href={selectedProject.sourceRepoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg">
                             <span>View Source</span>
                             <ArrowUpRight size={13} />

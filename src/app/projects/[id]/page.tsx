@@ -117,13 +117,40 @@ export default async function ProjectDetailPage({
 
       {/* Area Demo Iframe (F2) */}
       <div className="mb-10">
-        <DemoViewer
-          key={project.id}
-          projectId={project.id}
-          projectTitle={project.title}
-          demoUrl={project.demoUrl}
-          fallbackProject={adjacentProjects.next}
-        />
+        {project.demoUrl ? (
+          <DemoViewer
+            key={project.id}
+            projectId={project.id}
+            projectTitle={project.title}
+            demoUrl={project.demoUrl}
+            fallbackProject={adjacentProjects.next}
+          />
+        ) : (
+          <section
+            aria-labelledby="demo-unavailable-heading"
+            className="rounded-base border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-neutral-900"
+          >
+            <h2
+              id="demo-unavailable-heading"
+              className="font-heading text-lg font-semibold text-neutral-900 dark:text-neutral-100"
+            >
+              {project.statusBadge ?? "Repo-only"}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+              Proyek ini belum memiliki demo interaktif di browser. Jelajahi kode sumber dan dokumentasinya langsung di GitHub.
+            </p>
+            <a
+              href={project.sourceRepoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-base bg-primary-500 px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary-600"
+            >
+              <FolderGit2 size={16} aria-hidden="true" />
+              <span>Lihat di GitHub</span>
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          </section>
+        )}
       </div>
 
       {/* Tautan Sumber Kode & Highlight Teknis (F3 — teks biasa di bawah area demo) */}

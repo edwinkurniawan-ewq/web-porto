@@ -138,6 +138,17 @@ export async function checkDemoAvailability(
     throw new NotFoundError("Proyek tidak ditemukan.");
   }
 
+  if (project.demoUrl === null) {
+    return {
+      projectId: project.id,
+      demoUrl: null,
+      originType: "local",
+      embeddable: false,
+      statusCode: null,
+      reason: "Proyek ini tidak memiliki demo interaktif (repo-only).",
+    };
+  }
+
   if (!isExternalDemoUrl(project.demoUrl)) {
     return {
       projectId: project.id,

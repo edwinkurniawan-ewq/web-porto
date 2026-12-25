@@ -5,9 +5,10 @@ export interface Project {
   title: string;
   description: string;
   techStack: string[];
-  demoUrl: string;
+  demoUrl: string | null;
   sourceRepoUrl: string;
   thumbnailPath: string | null;
+  statusBadge?: string;
   technicalHighlight: string;
   category: ProjectCategory;
   challenge: string;
@@ -30,7 +31,7 @@ export interface ProjectDetailResult {
 
 export interface DemoAvailabilityResult {
   projectId: string;
-  demoUrl: string;
+  demoUrl: string | null;
   originType: "local" | "external";
   embeddable: boolean;
   statusCode: number | null;

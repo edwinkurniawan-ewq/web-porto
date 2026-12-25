@@ -28,7 +28,7 @@ describe("API Route Handlers", () => {
     expect(okRes.status).toBe(200);
     const okBody = await okRes.json();
     expect(okBody.total).toBe(1);
-    expect(okBody.projects[0].title).toBe("HashMap NIM Dictionary");
+    expect(okBody.projects[0].title).toBe("The Programmer's Nightmare");
 
     const badReq = new NextRequest(
       `http://localhost:3000/api/projects?q=${"a".repeat(90)}`,
