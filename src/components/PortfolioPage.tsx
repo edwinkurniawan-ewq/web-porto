@@ -1,7 +1,22 @@
 ﻿"use client";
 
-import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { PROJECTS_DATA } from "@/data/projects";
 import type { Project, ProjectCategory } from "@/types/project";
 
@@ -34,10 +49,30 @@ const TECH_ITEMS = [
 ];
 
 const EXPERTISE = [
-  { num: "01", title: "Systems Programming", description: "Membangun fondasi dari level rendah: manajemen proses, memori, dan struktur data dengan C/C++." },
-  { num: "02", title: "Algorithmic Thinking", description: "Menerjemahkan masalah ke algoritma yang bisa dijelaskan, diuji, dan divisualisasikan dengan jelas." },
-  { num: "03", title: "Web Engineering", description: "Merakit antarmuka web yang rapi, cepat, dan fungsional dengan TypeScript dan Next.js." },
-  { num: "04", title: "Learning in Public", description: "Mengubah proyek kuliah dan eksperimen menjadi artefak yang bisa dicoba, dibaca, dan dievaluasi." },
+  {
+    num: "01",
+    title: "Systems Programming",
+    description:
+      "Membangun fondasi dari level rendah: manajemen proses, memori, dan struktur data dengan C/C++. Fokus pada pemahaman bagaimana OS, memori, dan data bekerja di balik abstraksi.",
+  },
+  {
+    num: "02",
+    title: "Algorithmic Thinking",
+    description:
+      "Menerjemahkan masalah ke algoritma yang bisa dijelaskan, diuji, dan divisualisasikan dengan jelas. Dari N-Queens sampai struktur data, logika jadi artefak yang bisa dipahami.",
+  },
+  {
+    num: "03",
+    title: "Web Engineering",
+    description:
+      "Merakit antarmuka web yang rapi, cepat, dan fungsional dengan TypeScript dan Next.js. Mengutamakan struktur yang bisa dirawat dan pengalaman pengguna yang jelas.",
+  },
+  {
+    num: "04",
+    title: "Learning in Public",
+    description:
+      "Mengubah proyek kuliah dan eksperimen menjadi artefak yang bisa dicoba, dibaca, dan dievaluasi. Proses belajar yang transparan, bukan cuma hasil akhir.",
+  },
 ];
 
 const CERTIFICATIONS = [
@@ -54,6 +89,9 @@ const MILESTONES = [
   { label: "2026", title: "Membangun Proyek & Demo Publik", detail: "Systems, AI/game dev, dan web — bisa dicoba langsung di browser." },
 ];
 
+const EASE_EDITORIAL: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const NAV_SPRING = { type: "spring" as const, stiffness: 380, damping: 30, mass: 0.8 };
+
 function GitHubIcon({ size = 14 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -61,7 +99,6 @@ function GitHubIcon({ size = 14 }: { size?: number }) {
     </svg>
   );
 }
-
 function ArrowUpRight({ size = 14 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -69,7 +106,6 @@ function ArrowUpRight({ size = 14 }: { size?: number }) {
     </svg>
   );
 }
-
 function CloseIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -83,21 +119,80 @@ function useIsMounted() {
   return useSyncExternalStore(emptySubscribe, () => true, () => false);
 }
 
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  return reduced;
+/* ------------------------------ Motion helpers ----------------------------- */
+function Reveal({
+  children,
+  className,
+  delay = 0,
+  y = 18,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  y?: number;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduced ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-10% 0px" }}
+      transition={reduced ? { duration: 0 } : { duration: 0.75, ease: EASE_EDITORIAL, delay }}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
+function Stagger({
+  children,
+  className,
+  delay = 0,
+  stagger = 0.08,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  stagger?: number;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: "-10% 0px" }}
+      variants={{
+        hidden: {},
+        show: { transition: { staggerChildren: reduced ? 0 : stagger, delayChildren: reduced ? 0 : delay } },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function StaggerItem({ children, className }: { children: React.ReactNode; className?: string }) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      variants={{
+        hidden: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_EDITORIAL } },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* --------------------------- Hero: ASCII backdrop -------------------------- */
 function AsciiBackdrop() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const pointerRef = useRef({ x: -9999, y: -9999, active: false });
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -111,7 +206,8 @@ function AsciiBackdrop() {
     let height = 0;
     let cols = 0;
     let rows = 0;
-    let drops: number[] = [];
+    let grid: string[] = [];
+    let ticks = 0;
     const chars = "01{}<>/[]\\=+*#@%$&;:._-";
     const fontSize = 14;
 
@@ -124,63 +220,309 @@ function AsciiBackdrop() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cols = Math.ceil(width / fontSize);
       rows = Math.ceil(height / fontSize);
-      drops = Array.from({ length: cols }, () => Math.floor(Math.random() * rows));
+      grid = Array.from({ length: cols * rows }, () => chars[Math.floor(Math.random() * chars.length)]);
       ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
       ctx.textBaseline = "top";
     };
 
-    const draw = () => {
+    const renderFrame = (animate: boolean) => {
       const style = getComputedStyle(document.documentElement);
       const fg = style.getPropertyValue("--color-fg").trim() || "#f5f5f4";
+      const accent = style.getPropertyValue("--color-fg-muted").trim() || "#a3a3a3";
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = fg;
-      ctx.globalAlpha = 0.14;
-      for (let i = 0; i < cols; i++) {
-        const y = drops[i];
-        const ch = chars[Math.floor(Math.random() * chars.length)];
-        ctx.fillText(ch, i * fontSize, y * fontSize);
-        if (y * fontSize > height && Math.random() > 0.975) drops[i] = 0;
-        else drops[i] = y + 1;
+      ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
+      ctx.textBaseline = "top";
+
+      const mx = pointerRef.current.x;
+      const my = pointerRef.current.y;
+      const radius = 150;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          if (animate && Math.random() > 0.992) {
+            grid[i] = chars[Math.floor(Math.random() * chars.length)];
+          }
+          const x = c * fontSize;
+          const y = r * fontSize;
+          const dx = x - mx;
+          const dy = y - my;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const near = pointerRef.current.active ? Math.max(0, 1 - dist / radius) : 0;
+
+          const flicker = animate ? 0.055 + ((Math.sin((ticks + i) * 0.11) + 1) / 2) * 0.05 : 0.1;
+          const alpha = Math.min(0.6, flicker + near * 0.42);
+          if (alpha < 0.03) continue;
+
+          ctx.fillStyle = near > 0.22 ? fg : accent;
+          ctx.globalAlpha = alpha;
+          if (animate && near > 0.35 && Math.random() > 0.965) {
+            grid[i] = chars[Math.floor(Math.random() * chars.length)];
+          }
+          ctx.fillText(grid[i], x, y);
+        }
       }
       ctx.globalAlpha = 1;
+      ticks++;
+    };
+
+    const loop = () => {
+      renderFrame(true);
       timeoutId = window.setTimeout(() => {
-        raf = window.requestAnimationFrame(draw);
-      }, 70);
+        raf = window.requestAnimationFrame(loop);
+      }, 85);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerRef.current.x = e.clientX - rect.left;
+      pointerRef.current.y = e.clientY - rect.top;
+      pointerRef.current.active =
+        e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+    };
+    const onPointerLeave = () => {
+      pointerRef.current.active = false;
+      pointerRef.current.x = -9999;
+      pointerRef.current.y = -9999;
     };
 
     resize();
     if (reduced) {
-      const style = getComputedStyle(document.documentElement);
-      const fg = style.getPropertyValue("--color-fg").trim() || "#f5f5f4";
-      ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = fg;
-      ctx.globalAlpha = 0.1;
-      ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          if (Math.random() > 0.84) {
-            ctx.fillText(chars[Math.floor(Math.random() * chars.length)], c * fontSize, r * fontSize);
-          }
-        }
-      }
-      ctx.globalAlpha = 1;
+      renderFrame(false);
     } else {
-      raf = window.requestAnimationFrame(draw);
+      raf = window.requestAnimationFrame(loop);
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      canvas.addEventListener("pointerleave", onPointerLeave);
     }
 
     window.addEventListener("resize", resize);
     return () => {
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerleave", onPointerLeave);
       window.cancelAnimationFrame(raf);
       window.clearTimeout(timeoutId);
     };
   }, [reduced]);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-60" />;
+  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />;
 }
 
+/* ------------------------ Graphite portrait (magnetic) --------------------- */
+function GraphitePortrait() {
+  const reduced = useReducedMotion();
+  const [color, setColor] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const rotateX = useSpring(rx, { stiffness: 180, damping: 18, mass: 0.6 });
+  const rotateY = useSpring(ry, { stiffness: 180, damping: 18, mass: 0.6 });
+  const glowX = useSpring(50, { stiffness: 180, damping: 20 });
+  const glowY = useSpring(50, { stiffness: 180, damping: 20 });
+
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduced) return;
+    const rect = frameRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    ry.set((px - 0.5) * 10);
+    rx.set((0.5 - py) * 10);
+    glowX.set(px * 100);
+    glowY.set(py * 100);
+  };
+
+  const handleLeave = () => {
+    rx.set(0);
+    ry.set(0);
+    glowX.set(50);
+    glowY.set(50);
+  };
+
+  const glowBackground = useTransform(
+    [glowX, glowY],
+    ([x, y]) =>
+      `radial-gradient(280px circle at ${x}% ${y}%, color-mix(in srgb, var(--color-fg) 10%, transparent), transparent 65%)`,
+  );
+
+  return (
+    <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[380px]" style={{ perspective: 1000 }}>
+      <p className="meta-label mb-3 text-fg-subtle">[ Fig. 01 — Portrait ]</p>
+      <motion.div
+        ref={frameRef}
+        onPointerMove={handleMove}
+        onPointerLeave={handleLeave}
+        style={reduced ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
+        className="relative"
+      >
+        <button
+          type="button"
+          onClick={() => setColor((v) => !v)}
+          className="group relative block w-full overflow-hidden rounded-[16px] border border-border bg-bg-elevated p-2 text-left transition-colors duration-300 hover:border-border-strong"
+          aria-pressed={color}
+          aria-label={color ? "Tampilkan foto grayscale" : "Tampilkan foto berwarna"}
+        >
+          <div className="relative aspect-[6/7] min-h-[360px] overflow-hidden rounded-[10px] bg-bg-muted">
+            <img src="/profile.jpg" alt="Edwin Kurniawan Eka Julianda" className="w-full h-full object-cover" />
+            <motion.div
+              className="pointer-events-none absolute inset-0"
+              style={reduced ? undefined : { background: glowBackground }}
+              aria-hidden="true"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/55 via-transparent to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 border-t border-border/70 bg-bg/55 px-4 py-3 backdrop-blur-sm">
+              <div>
+                <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">ID_EK-2025-ITK</p>
+                <p className="mt-1 font-sans text-[12px] text-fg">Edwin Kurniawan</p>
+              </div>
+              <p className="font-mono text-[9px] tracking-[0.1em] text-fg-subtle">{color ? "COLOR" : "GRAPHITE"}</p>
+            </div>
+          </div>
+        </button>
+      </motion.div>
+      <p className="mt-3 font-mono text-[10px] leading-relaxed tracking-[0.04em] text-fg-subtle">
+        Hover / klik untuk toggle warna. Foto: <span className="text-fg-muted">/profile.jpg</span>
+      </p>
+    </div>
+  );
+}
+
+/* ----------------------------- Bento project card -------------------------- */
+function ProjectBentoCard({
+  project,
+  index,
+  onOpen,
+  buttonRef,
+}: {
+  project: Project;
+  index: number;
+  onOpen: (p: Project) => void;
+  buttonRef: (el: HTMLButtonElement | null) => void;
+}) {
+  const reduced = useReducedMotion();
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const spotX = useSpring(mx, { stiffness: 220, damping: 28, mass: 0.4 });
+  const spotY = useSpring(my, { stiffness: 220, damping: 28, mass: 0.4 });
+  const [hovered, setHovered] = useState(false);
+
+  const spotlight = useTransform(
+    [spotX, spotY],
+    ([x, y]) =>
+      `radial-gradient(340px circle at ${x}px ${y}px, color-mix(in srgb, var(--color-fg) 9%, transparent), transparent 62%)`,
+  );
+
+  const handleMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (reduced) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mx.set(e.clientX - rect.left);
+    my.set(e.clientY - rect.top);
+  };
+
+  return (
+    <motion.article
+      variants={{
+        hidden: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE_EDITORIAL } },
+      }}
+      onPointerMove={handleMove}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      className="group relative flex min-h-[280px] flex-col justify-between overflow-hidden rounded-[16px] border border-border bg-bg-elevated p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-border-strong sm:p-6"
+    >
+      <motion.div
+        className="pointer-events-none absolute inset-0"
+        style={reduced ? undefined : { background: spotlight, opacity: hovered ? 1 : 0 }}
+        aria-hidden="true"
+      />
+      <div className="relative z-10">
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[10px] tracking-[0.14em] text-fg-subtle">{String(index + 1).padStart(2, "0")}</span>
+            <span className="rounded-[9999px] border border-border px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] uppercase text-fg-muted">
+              {project.category}
+            </span>
+          </div>
+          <span className="font-mono text-[9px] tracking-[0.08em] text-fg-subtle">{project.techStack.slice(0, 2).join(" · ")}</span>
+        </div>
+
+        <h3 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[32px]">{project.title}</h3>
+        <p className="mt-3 max-w-[48ch] text-sm leading-7 text-fg-muted">{project.description}</p>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {project.techStack.map((t) => (
+            <span key={t} className="border border-border bg-bg/80 px-2 py-1 font-mono text-[9px] tracking-[0.06em] text-fg-muted">
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 mt-8 flex flex-wrap items-center gap-2 border-t border-border pt-5">
+        <button
+          ref={buttonRef}
+          onClick={() => onOpen(project)}
+          className="inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
+          aria-label={`Buka case study ${project.title}`}
+        >
+          <span>Inspect / Live Demo</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+        <a
+          href={project.sourceRepoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+        >
+          <span>Source</span>
+          <ArrowUpRight size={13} />
+        </a>
+      </div>
+    </motion.article>
+  );
+}
+
+/* -------------------------- Milestone particle line ------------------------ */
+function MilestoneParticle({
+  left,
+  delay,
+  duration,
+  drift,
+  size,
+  opacity,
+}: {
+  left: string;
+  delay: number;
+  duration: number;
+  drift: number;
+  size: number;
+  opacity: number;
+}) {
+  const reduced = useReducedMotion();
+  if (reduced) {
+    return (
+      <span
+        className="absolute bottom-[12%] w-px bg-gradient-to-t from-transparent via-fg-muted/35 to-transparent"
+        style={{ left, height: size, opacity: opacity * 0.35 }}
+        aria-hidden="true"
+      />
+    );
+  }
+  return (
+    <motion.span
+      className="absolute bottom-[-48px] w-px bg-gradient-to-t from-transparent via-fg-muted/70 to-transparent"
+      style={{ left, height: size }}
+      animate={{ y: [0, -260 - drift * 30], x: [0, drift, 0], opacity: [0, opacity, opacity * 0.55, 0] }}
+      transition={{ duration, delay, repeat: Infinity, ease: "linear" }}
+      aria-hidden="true"
+    />
+  );
+}
+
+/* --------------------------------- Page ------------------------------------ */
 export function PortfolioPage() {
   const mounted = useIsMounted();
+  const reducedMotion = useReducedMotion();
   const [theme, setTheme] = useState<Theme>("dark");
   const [activeSection, setActiveSection] = useState<SectionId>("home");
   const [activeCategory, setActiveCategory] = useState<"All" | ProjectCategory>("All");
@@ -188,7 +530,7 @@ export function PortfolioPage() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [caseTab, setCaseTab] = useState<CaseStudyTab>("demo");
   const [showHelp, setShowHelp] = useState(false);
-  const [portraitColor, setPortraitColor] = useState(false);
+  const [openExpertise, setOpenExpertise] = useState<string>("01");
 
   const sectionRefs = useRef<Record<SectionId, HTMLElement | null>>({
     home: null,
@@ -201,10 +543,19 @@ export function PortfolioPage() {
   const projectCardRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const closeModalRef = useRef<HTMLButtonElement>(null);
   const closeHelpRef = useRef<HTMLButtonElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
+
+  const { scrollYProgress } = useScroll();
+  const progressScaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    mass: 0.2,
+    restDelta: 0.001,
+  });
 
   const displayTheme: Theme = mounted
-    ? (document.documentElement.dataset.theme === "light" ? "light" : "dark")
+    ? document.documentElement.dataset.theme === "light"
+      ? "light"
+      : "dark"
     : theme;
 
   const applyTheme = useCallback((next: Theme) => {
@@ -239,11 +590,14 @@ export function PortfolioPage() {
     return () => observer.disconnect();
   }, []);
 
-  const scrollToSection = useCallback((id: SectionId) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-  }, [reducedMotion]);
+  const scrollToSection = useCallback(
+    (id: SectionId) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    },
+    [reducedMotion],
+  );
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === "All") return PROJECTS_DATA;
@@ -281,7 +635,6 @@ export function PortfolioPage() {
         }
         if (showHelp) {
           setShowHelp(false);
-          return;
         }
       }
     };
@@ -334,67 +687,96 @@ export function PortfolioPage() {
       <header className="pointer-events-none fixed top-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[980px] -translate-x-1/2 sm:top-6">
         <nav
           aria-label="Navigasi utama"
-          className="pointer-events-auto flex items-center justify-between gap-2 rounded-[9999px] border border-border bg-bg-elevated/92 px-2 py-2 shadow-[0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-md sm:px-3"
+          className="pointer-events-auto relative overflow-hidden rounded-[9999px] border border-border bg-bg-elevated/92 px-2 py-2 shadow-[0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-md sm:px-3"
         >
-          <button
-            onClick={() => scrollToSection("home")}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-bg font-mono text-[10px] tracking-[0.08em] text-fg transition-colors hover:border-border-strong"
-            aria-label="Ke Home"
-          >
-            EK
-          </button>
+          <div className="flex items-center justify-between gap-2">
+            <button
+              onClick={() => scrollToSection("home")}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-bg font-mono text-[10px] tracking-[0.08em] text-fg transition-colors hover:border-border-strong"
+              aria-label="Ke Home"
+            >
+              EK
+            </button>
 
-          <ul className="hidden items-center gap-0.5 md:flex">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.id}>
-                <button
-                  onClick={() => scrollToSection(item.id)}
-                  className={navPillClass(item.id)}
-                  aria-current={activeSection === item.id ? "true" : undefined}
-                >
-                  {item.label}
-                  {activeSection === item.id ? (
-                    <span className="absolute bottom-1 left-3 right-3 h-px bg-fg/70" aria-hidden="true" />
-                  ) : null}
-                </button>
-              </li>
-            ))}
-          </ul>
+            <ul className="hidden items-center gap-0.5 md:flex">
+              {NAV_ITEMS.map((item) => {
+                const active = activeSection === item.id;
+                return (
+                  <li key={item.id} className="relative">
+                    <button
+                      onClick={() => scrollToSection(item.id)}
+                      className={navPillClass(item.id)}
+                      aria-current={active ? "true" : undefined}
+                    >
+                      <span className="relative z-10">{item.label}</span>
+                      {active ? (
+                        <motion.span
+                          layoutId="nav-indicator"
+                          className="absolute inset-x-1 -bottom-[1px] h-px bg-fg/80"
+                          transition={NAV_SPRING}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
 
-          <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar md:hidden">
-            {NAV_ITEMS.filter((n) => ["home", "work", "stack", "credentials"].includes(n.id)).map((item) => (
-              <button key={item.id} onClick={() => scrollToSection(item.id)} className={navPillClass(item.id)}>
-                {item.label}
+            <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar md:hidden">
+              {NAV_ITEMS.filter((n) => ["home", "work", "stack", "credentials"].includes(n.id)).map((item) => {
+                const active = activeSection === item.id;
+                return (
+                  <button key={item.id} onClick={() => scrollToSection(item.id)} className={navPillClass(item.id)} aria-current={active ? "true" : undefined}>
+                    <span className="relative z-10">{item.label}</span>
+                    {active ? (
+                      <motion.span
+                        layoutId="nav-indicator-mobile"
+                        className="absolute inset-x-1 -bottom-[1px] h-px bg-fg/75"
+                        transition={NAV_SPRING}
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <button
+                onClick={toggleTheme}
+                className="inline-flex h-9 items-center rounded-[9999px] border border-border px-3 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+                aria-label={displayTheme === "dark" ? "Ganti ke light mode" : "Ganti ke dark mode"}
+                aria-pressed={displayTheme === "light"}
+                title="Toggle theme"
+              >
+                {mounted ? (displayTheme === "dark" ? "LIGHT" : "DARK") : "THEME"}
               </button>
-            ))}
+              <a
+                href="https://github.com/edwinkurniawan-ewq"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-2 rounded-[9999px] bg-accent px-3.5 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px sm:px-4"
+              >
+                <span>Say hi</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button
-              onClick={toggleTheme}
-              className="inline-flex h-9 items-center rounded-[9999px] border border-border px-3 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
-              aria-label={displayTheme === "dark" ? "Ganti ke light mode" : "Ganti ke dark mode"}
-              aria-pressed={displayTheme === "light"}
-              title="Toggle theme"
-            >
-              {mounted ? (displayTheme === "dark" ? "LIGHT" : "DARK") : "THEME"}
-            </button>
-            <a
-              href="https://github.com/edwinkurniawan-ewq"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-2 rounded-[9999px] bg-accent px-3.5 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px sm:px-4"
-            >
-              <span>Say hi</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+          {/* Scroll progress bar (bottom side of pill navbar) */}
+          <div className="pointer-events-none absolute inset-x-5 bottom-0 h-px bg-border/60 sm:inset-x-6" aria-hidden="true">
+            <motion.div
+              className="h-full origin-left bg-fg/45"
+              style={reducedMotion ? { scaleX: scrollYProgress } : { scaleX: progressScaleX }}
+            />
           </div>
         </nav>
       </header>
 
       <button
         onClick={() => setShowHelp(true)}
-        className="fixed bottom-4 left-4 z-40 hidden items-center gap-2 rounded-[9999px] border border-border bg-bg-elevated/85 px-3 py-2 font-mono text-[10px] tracking-[0.1em] text-fg-muted backdrop-blur-sm transition-colors hover:border-border-strong hover:text-fg sm:inline-flex"
+        className="fixed bottom-4 left-16 z-40 hidden items-center gap-2 rounded-[9999px] border border-border bg-bg-elevated/85 px-3 py-2 font-mono text-[10px] tracking-[0.1em] text-fg-muted backdrop-blur-sm transition-colors hover:border-border-strong hover:text-fg sm:inline-flex"
         aria-label="Buka bantuan navigasi keyboard"
         title="Keyboard shortcuts"
       >
@@ -404,355 +786,409 @@ export function PortfolioPage() {
         <span className="text-fg">?</span>
       </button>
 
+      {/* --------------------------------- HERO --------------------------------- */}
       <section
         id="home"
-        ref={(el) => { sectionRefs.current.home = el; }}
+        ref={(el) => {
+          sectionRefs.current.home = el;
+        }}
         className="relative flex min-h-[100svh] items-end overflow-hidden border-b border-border pt-28 sm:pt-32"
       >
         <AsciiBackdrop />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_30%,transparent_0%,var(--color-bg)_100%)]" aria-hidden="true" />
         <div className="relative z-10 mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-10 px-5 pb-14 sm:px-6 sm:pb-20 lg:grid-cols-[1.1fr_.72fr] lg:items-end lg:gap-16">
           <div>
-            <p className="meta-label mb-6 flex items-center gap-3 text-fg-muted">
-              <span className="inline-block h-px w-8 bg-border-strong" aria-hidden="true" />
-              <span>Portfolio / 2026</span>
-            </p>
-            <h1 className="font-display text-[46px] leading-[0.92] tracking-[-0.03em] text-fg sm:text-[60px] md:text-[76px]">
-              Edwin Kurniawan
-              <br />
-              <span className="italic text-fg-muted">Eka Julianda.</span>
-            </h1>
-            <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] tracking-[0.08em] text-fg-muted">
-              <span className="text-fg">@edwinkurniawan-ewq</span>
-              <span className="text-fg-subtle" aria-hidden="true">/</span>
-              <span>Informatika ITK Angkatan 2025</span>
-              <span className="text-fg-subtle" aria-hidden="true">/</span>
-              <span>Balikpapan</span>
-            </div>
-            <p className="mt-8 max-w-[560px] font-sans text-[15px] leading-[1.85] text-fg-muted sm:text-base">
-              Mahasiswa Informatika yang suka membangun dari fondasi: <span className="text-fg">systems programming</span>, <span className="text-fg">game/algorithm</span>, dan <span className="text-fg">web engineering</span>. Di sini kamu bisa coba demo proyek langsung.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => scrollToSection("work")}
-                className="group inline-flex h-11 items-center gap-3 rounded-[9999px] bg-accent px-6 font-mono text-[11px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
-              >
-                <span>Lihat studi kasus</span>
-                <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
-              </button>
-              <a
-                href="https://github.com/edwinkurniawan-ewq"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-3 rounded-[9999px] border border-border px-6 font-mono text-[11px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
-              >
-                <GitHubIcon size={14} />
-                <span>GitHub</span>
-              </a>
-            </div>
-            <div className="mt-14 grid max-w-[460px] grid-cols-3 gap-px border border-border bg-border">
-              {[
-                { k: "Fokus", v: "Systems / Web" },
-                { k: "Base", v: "Balikpapan" },
-                { k: "Status", v: "Open to learn" },
-              ].map((s) => (
-                <div key={s.k} className="bg-bg px-4 py-3">
-                  <p className="font-mono text-[9px] tracking-[0.14em] uppercase text-fg-subtle">{s.k}</p>
-                  <p className="mt-1.5 font-sans text-[12px] text-fg">{s.v}</p>
-                </div>
-              ))}
-            </div>
+            <Reveal delay={0.02} y={10}>
+              <p className="meta-label mb-6 flex items-center gap-3 text-fg-muted">
+                <span className="inline-block h-px w-8 bg-border-strong" aria-hidden="true" />
+                <span>Portfolio / 2026</span>
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.08}>
+              <h1 className="font-display text-[46px] leading-[0.92] tracking-[-0.03em] text-fg sm:text-[60px] md:text-[76px]">
+                Edwin Kurniawan
+                <br />
+                <span className="italic text-fg-muted">Eka Julianda.</span>
+              </h1>
+            </Reveal>
+
+            <Reveal delay={0.18} y={14}>
+              <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] tracking-[0.08em] text-fg-muted">
+                <span className="text-fg">@edwinkurniawan-ewq</span>
+                <span className="text-fg-subtle" aria-hidden="true">/</span>
+                <span>Informatika ITK Angkatan 2025</span>
+                <span className="text-fg-subtle" aria-hidden="true">/</span>
+                <span>Balikpapan</span>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.24} y={14}>
+              <p className="mt-8 max-w-[560px] font-sans text-[15px] leading-[1.85] text-fg-muted sm:text-base">
+                Mahasiswa Informatika yang suka membangun dari fondasi: <span className="text-fg">systems programming</span>,{" "}
+                <span className="text-fg">game/algorithm</span>, dan <span className="text-fg">web engineering</span>. Di sini kamu bisa coba demo proyek langsung.
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.3} y={14}>
+              <div className="mt-10 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => scrollToSection("work")}
+                  className="group inline-flex h-11 items-center gap-3 rounded-[9999px] bg-accent px-6 font-mono text-[11px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
+                >
+                  <span>Lihat studi kasus</span>
+                  <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+                </button>
+                <a
+                  href="https://github.com/edwinkurniawan-ewq"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center gap-3 rounded-[9999px] border border-border px-6 font-mono text-[11px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+                >
+                  <GitHubIcon size={14} />
+                  <span>GitHub</span>
+                </a>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.36} y={14}>
+              <div className="mt-14 grid max-w-[460px] grid-cols-3 gap-px border border-border bg-border">
+                {[
+                  { k: "Fokus", v: "Systems / Web" },
+                  { k: "Base", v: "Balikpapan" },
+                  { k: "Status", v: "Open to learn" },
+                ].map((s) => (
+                  <div key={s.k} className="bg-bg px-4 py-3">
+                    <p className="font-mono text-[9px] tracking-[0.14em] uppercase text-fg-subtle">{s.k}</p>
+                    <p className="mt-1.5 font-sans text-[12px] text-fg">{s.v}</p>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
           </div>
 
-          <div className="lg:justify-self-end">
-            <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[380px]">
-              <p className="meta-label mb-3 text-fg-subtle">[ Fig. 01 — Portrait ]</p>
-              <button
-                type="button"
-                onClick={() => setPortraitColor((v) => !v)}
-                className="group relative block w-full overflow-hidden rounded-[16px] border border-border bg-bg-elevated p-2 text-left transition-colors duration-300 hover:border-border-strong"
-                aria-pressed={portraitColor}
-                aria-label={portraitColor ? "Tampilkan foto grayscale" : "Tampilkan foto berwarna"}
-              >
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[10px] bg-bg-muted">
-                  <Image
-                    src="/profile.jpg"
-                    alt="Foto profil Edwin Kurniawan Eka Julianda"
-                    fill
-                    sizes="(max-width: 1024px) 340px, 380px"
-                    className={`object-cover transition-all duration-700 ease-out group-hover:scale-[1.01] ${portraitColor ? "grayscale-0" : "grayscale"} group-hover:grayscale-0`}
-                    style={{ filter: portraitColor ? "grayscale(0%) contrast(1.02)" : undefined }}
-                    priority
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/55 via-transparent to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 border-t border-border/70 bg-bg/55 px-4 py-3 backdrop-blur-sm">
-                    <div>
-                      <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">ID_EK-2025-ITK</p>
-                      <p className="mt-1 font-sans text-[12px] text-fg">Edwin Kurniawan</p>
-                    </div>
-                    <p className="font-mono text-[9px] tracking-[0.1em] text-fg-subtle">{portraitColor ? "COLOR" : "GRAPHITE"}</p>
-                  </div>
-                </div>
-              </button>
-              <p className="mt-3 font-mono text-[10px] leading-relaxed tracking-[0.04em] text-fg-subtle">
-                Hover / klik untuk toggle warna. Foto: <span className="text-fg-muted">/profile.jpg</span>
-              </p>
-            </div>
-          </div>
+          <Reveal delay={0.16} y={24} className="lg:justify-self-end">
+            <GraphitePortrait />
+          </Reveal>
         </div>
       </section>
-
-      <section id="work" ref={(el) => { sectionRefs.current.work = el; }} className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24">
+      {/* ---------------------------------- WORK --------------------------------- */}
+      <section
+        id="work"
+        ref={(el) => {
+          sectionRefs.current.work = el;
+        }}
+        className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24"
+      >
         <div className="mx-auto max-w-[1200px]">
           <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
-                <span className="text-fg">01</span>
-                <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
-                <span>Featured Studies</span>
-              </p>
-              <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
-                Proyek yang bisa <span className="italic text-fg-muted">dicoba langsung.</span>
-              </h2>
-              <p className="mt-4 max-w-[620px] text-sm leading-7 text-fg-muted sm:text-[15px]">
-                Bukan sekadar screenshot. Pilih proyek, buka case study, lalu jalankan demonya di browser.
-              </p>
+              <Reveal>
+                <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
+                  <span className="text-fg">01</span>
+                  <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
+                  <span>Featured Studies</span>
+                </p>
+              </Reveal>
+              <Reveal delay={0.06}>
+                <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
+                  Proyek yang bisa <span className="italic text-fg-muted">dicoba langsung.</span>
+                </h2>
+              </Reveal>
+              <Reveal delay={0.12}>
+                <p className="mt-4 max-w-[620px] text-sm leading-7 text-fg-muted sm:text-[15px]">
+                  Bukan sekadar screenshot. Pilih proyek, buka case study, lalu jalankan demonya di browser.
+                </p>
+              </Reveal>
             </div>
-            <p className="meta-label text-fg-subtle">
-              <span className="text-fg">{String(filteredProjects.length).padStart(2, "0")}</span> / {String(PROJECTS_DATA.length).padStart(2, "0")} shown
-            </p>
+            <Reveal delay={0.1} y={10}>
+              <p className="meta-label text-fg-subtle">
+                <span className="text-fg">{String(filteredProjects.length).padStart(2, "0")}</span> /{" "}
+                {String(PROJECTS_DATA.length).padStart(2, "0")} shown
+              </p>
+            </Reveal>
           </div>
 
-          <div className="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Filter kategori proyek">
-            {CATEGORIES.map((cat) => {
-              const active = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`rounded-[9999px] border px-4 py-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors duration-200 ${
-                    active
-                      ? "border-accent bg-accent text-accent-fg"
-                      : "border-border bg-transparent text-fg-muted hover:border-border-strong hover:text-fg"
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {filteredProjects.map((project, index) => (
-              <article
-                key={project.id}
-                className="group relative flex min-h-[280px] flex-col justify-between rounded-[16px] border border-border bg-bg-elevated p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-border-strong sm:p-6"
-              >
-                <div>
-                  <div className="mb-5 flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-[10px] tracking-[0.14em] text-fg-subtle">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span className="rounded-[9999px] border border-border px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] uppercase text-fg-muted">
-                        {project.category}
-                      </span>
-                    </div>
-                    <span className="font-mono text-[9px] tracking-[0.08em] text-fg-subtle">
-                      {project.techStack.slice(0, 2).join(" · ")}
-                    </span>
-                  </div>
-
-                  <h3 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[32px]">
-                    {project.title}
-                  </h3>
-                  <p className="mt-3 max-w-[48ch] text-sm leading-7 text-fg-muted">{project.description}</p>
-
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {project.techStack.map((t) => (
-                      <span key={t} className="border border-border bg-bg px-2 py-1 font-mono text-[9px] tracking-[0.06em] text-fg-muted">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-border pt-5">
+          <Reveal delay={0.08} y={12}>
+            <div className="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Filter kategori proyek">
+              {CATEGORIES.map((cat) => {
+                const active = activeCategory === cat;
+                return (
                   <button
-                    ref={(el) => { projectCardRefs.current[index] = el; }}
-                    onClick={() => openProject(project)}
-                    className="inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
-                    aria-label={`Buka case study ${project.title}`}
+                    key={cat}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveCategory(cat)}
+                    className={`rounded-[9999px] border px-4 py-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors duration-200 ${
+                      active
+                        ? "border-accent bg-accent text-accent-fg"
+                        : "border-border bg-transparent text-fg-muted hover:border-border-strong hover:text-fg"
+                    }`}
                   >
-                    <span>Inspect / Live Demo</span>
-                    <span aria-hidden="true">↗</span>
+                    {cat}
                   </button>
-                  <a
-                    href={project.sourceRepoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
-                  >
-                    <span>Source</span>
-                    <ArrowUpRight size={13} />
-                  </a>
-                </div>
-              </article>
+                );
+              })}
+            </div>
+          </Reveal>
+
+          <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2" stagger={0.1}>
+            {filteredProjects.map((project, index) => (
+              <ProjectBentoCard
+                key={project.id}
+                project={project}
+                index={index}
+                onOpen={openProject}
+                buttonRef={(el) => {
+                  projectCardRefs.current[index] = el;
+                }}
+              />
             ))}
-          </div>
-          <p className="mt-5 font-mono text-[10px] tracking-[0.06em] text-fg-subtle">
-            Tip: fokus kartu proyek lalu pakai <span className="text-fg-muted">← →</span> untuk pindah kartu. Tekan <span className="text-fg-muted">?</span> untuk bantuan keyboard.
-          </p>
+          </Stagger>
+
+          <Reveal delay={0.05} y={10}>
+            <p className="mt-5 font-mono text-[10px] tracking-[0.06em] text-fg-subtle">
+              Tip: fokus kartu proyek lalu pakai <span className="text-fg-muted">â† â†’</span> untuk pindah kartu. Tekan{" "}
+              <span className="text-fg-muted">?</span> untuk bantuan keyboard.
+            </p>
+          </Reveal>
         </div>
       </section>
 
-      <section id="stack" ref={(el) => { sectionRefs.current.stack = el; }} className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24">
+      {/* ----------------------------- STACK / EXPERTISE ----------------------------- */}
+      <section
+        id="stack"
+        ref={(el) => {
+          sectionRefs.current.stack = el;
+        }}
+        className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24"
+      >
         <div className="mx-auto max-w-[1200px]">
           <div className="grid grid-cols-1 gap-14 lg:grid-cols-[.9fr_1.1fr] lg:gap-16">
             <div>
-              <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
-                <span className="text-fg">02</span>
-                <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
-                <span>Tech Stack</span>
-              </p>
-              <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
-                Alat yang saya <span className="italic text-fg-muted">pakai.</span>
-              </h2>
-              <p className="mt-4 max-w-[440px] text-sm leading-7 text-fg-muted">
-                Dipilih karena kebutuhan proyek: dari low-level systems sampai antarmuka web yang rapi.
-              </p>
+              <Reveal>
+                <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
+                  <span className="text-fg">02</span>
+                  <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
+                  <span>Tech Stack</span>
+                </p>
+              </Reveal>
+              <Reveal delay={0.06}>
+                <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
+                  Alat yang saya <span className="italic text-fg-muted">pakai.</span>
+                </h2>
+              </Reveal>
+              <Reveal delay={0.12}>
+                <p className="mt-4 max-w-[440px] text-sm leading-7 text-fg-muted">
+                  Dipilih karena kebutuhan proyek: dari low-level systems sampai antarmuka web yang rapi.
+                </p>
+              </Reveal>
 
-              <div className="mt-8 flex flex-wrap gap-2" aria-label="Filter teknologi">
-                {["All", "Systems", "Scripting", "Web", "Tools"].map((group) => {
-                  const active = activeTech === group;
+              <Reveal delay={0.16} y={12}>
+                <div className="mt-8 flex flex-wrap gap-2" aria-label="Filter teknologi">
+                  {["All", "Systems", "Scripting", "Web", "Tools"].map((group) => {
+                    const active = activeTech === group;
+                    return (
+                      <button
+                        key={group}
+                        onClick={() => setActiveTech(group)}
+                        aria-pressed={active}
+                        className={`rounded-[9999px] border px-3.5 py-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors ${
+                          active
+                            ? "border-accent bg-accent text-accent-fg"
+                            : "border-border text-fg-muted hover:border-border-strong hover:text-fg"
+                        }`}
+                      >
+                        {group}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Reveal>
+
+              <Stagger className="mt-8 flex flex-wrap gap-2" stagger={0.035} delay={0.05}>
+                {TECH_ITEMS.filter((t) => activeTech === "All" || t.group === activeTech).map((t) => (
+                  <StaggerItem key={t.name}>
+                    <span className="inline-flex items-center gap-2 rounded-[9999px] border border-border bg-bg-elevated px-4 py-2.5 font-mono text-[11px] tracking-[0.02em] text-fg">
+                      <span className="h-1 w-1 rounded-full bg-fg-muted" aria-hidden="true" />
+                      {t.name}
+                    </span>
+                  </StaggerItem>
+                ))}
+              </Stagger>
+
+              <Reveal delay={0.1} y={8}>
+                <p className="mt-8 font-mono text-[10px] tracking-[0.06em] text-fg-subtle">
+                  {activeTech === "All" ? "Menampilkan semua stack." : `Filter: ${activeTech}.`} Klik filter untuk menyorot kelompok.
+                </p>
+              </Reveal>
+            </div>
+
+            <div
+              id="expertise"
+              ref={(el) => {
+                sectionRefs.current.expertise = el;
+              }}
+              className="scroll-mt-28"
+            >
+              <Reveal>
+                <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
+                  <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
+                  <span>Expertise</span>
+                </p>
+              </Reveal>
+
+              <div className="border-t border-border">
+                {EXPERTISE.map((item, i) => {
+                  const open = openExpertise === item.num;
+                  const contentId = `expertise-panel-${item.num}`;
                   return (
-                    <button
-                      key={group}
-                      onClick={() => setActiveTech(group)}
-                      aria-pressed={active}
-                      className={`rounded-[9999px] border px-3.5 py-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors ${
-                        active
-                          ? "border-accent bg-accent text-accent-fg"
-                          : "border-border text-fg-muted hover:border-border-strong hover:text-fg"
-                      }`}
-                    >
-                      {group}
-                    </button>
+                    <Reveal key={item.num} delay={i * 0.06} y={14}>
+                      <div className="border-b border-border">
+                        <button
+                          onClick={() => setOpenExpertise((prev) => (prev === item.num ? "" : item.num))}
+                          aria-expanded={open}
+                          aria-controls={contentId}
+                          className="group grid w-full grid-cols-[52px_1fr_auto] items-start gap-4 py-5 text-left transition-colors duration-200 hover:bg-bg-muted/30 sm:grid-cols-[64px_1fr_auto] sm:gap-6 sm:py-6"
+                        >
+                          <span className="font-mono text-[11px] tracking-[0.12em] text-fg-subtle">{item.num}</span>
+                          <h3 className="font-display text-[24px] italic leading-[1.15] tracking-[-0.01em] text-fg transition-colors group-hover:text-fg sm:text-[28px]">
+                            {item.title}
+                          </h3>
+                          <motion.span
+                            aria-hidden="true"
+                            className="mt-1 flex h-7 w-7 items-center justify-center rounded-full border border-border text-fg-muted"
+                            animate={{ rotate: open ? 45 : 0 }}
+                            transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 22 }}
+                          >
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                              <path d="M12 5v14M5 12h14" />
+                            </svg>
+                          </motion.span>
+                        </button>
+
+                        <AnimatePresence initial={false}>
+                          {open ? (
+                            <motion.div
+                              id={contentId}
+                              key="content"
+                              initial={reducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
+                              animate={reducedMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                              exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                              transition={reducedMotion ? { duration: 0 } : { duration: 0.38, ease: EASE_EDITORIAL }}
+                              className="overflow-hidden"
+                            >
+                              <p className="pb-6 pl-[68px] pr-10 text-sm leading-7 text-fg-muted sm:pl-[88px] sm:pr-14">
+                                {item.description}
+                              </p>
+                            </motion.div>
+                          ) : null}
+                        </AnimatePresence>
+                      </div>
+                    </Reveal>
                   );
                 })}
               </div>
-
-              <div className="mt-8 flex flex-wrap gap-2">
-                {TECH_ITEMS.filter((t) => activeTech === "All" || t.group === activeTech).map((t) => (
-                  <span
-                    key={t.name}
-                    className="inline-flex items-center gap-2 rounded-[9999px] border border-border bg-bg-elevated px-4 py-2.5 font-mono text-[11px] tracking-[0.02em] text-fg"
-                  >
-                    <span className="h-1 w-1 rounded-full bg-fg-muted" aria-hidden="true" />
-                    {t.name}
-                  </span>
-                ))}
-              </div>
-              <p className="mt-8 font-mono text-[10px] tracking-[0.06em] text-fg-subtle">
-                {activeTech === "All" ? "Menampilkan semua stack." : `Filter: ${activeTech}.`} Klik filter untuk menyorot kelompok.
-              </p>
-            </div>
-
-            <div id="expertise" ref={(el) => { sectionRefs.current.expertise = el; }} className="scroll-mt-28">
-              <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
-                <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
-                <span>Expertise</span>
-              </p>
-              <div className="border-t border-border">
-                {EXPERTISE.map((item) => (
-                  <div
-                    key={item.num}
-                    className="grid grid-cols-[52px_1fr] gap-4 border-b border-border py-5 transition-colors duration-200 hover:bg-bg-muted/40 sm:grid-cols-[64px_minmax(180px,0.9fr)_1fr] sm:items-start sm:gap-6 sm:py-6"
-                  >
-                    <span className="font-mono text-[11px] tracking-[0.12em] text-fg-subtle">{item.num}</span>
-                    <h3 className="font-display text-[24px] italic leading-[1.15] tracking-[-0.01em] text-fg sm:text-[28px]">
-                      {item.title}
-                    </h3>
-                    <p className="col-span-2 text-sm leading-7 text-fg-muted sm:col-span-1 sm:pt-1">{item.description}</p>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="credentials" ref={(el) => { sectionRefs.current.credentials = el; }} className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24">
+
+      {/* --------------------------- CREDENTIALS / MILESTONES --------------------------- */}
+      <section
+        id="credentials"
+        ref={(el) => {
+          sectionRefs.current.credentials = el;
+        }}
+        className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24"
+      >
         <div className="mx-auto max-w-[1200px]">
           <div className="mb-10">
-            <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
-              <span className="text-fg">03</span>
-              <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
-              <span>Education &amp; Credentials</span>
-            </p>
-            <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
-              Latar belakang &amp; <span className="italic text-fg-muted">bukti belajar.</span>
-            </h2>
+            <Reveal>
+              <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
+                <span className="text-fg">03</span>
+                <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
+                <span>Education &amp; Credentials</span>
+              </p>
+            </Reveal>
+            <Reveal delay={0.06}>
+              <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
+                Latar belakang &amp; <span className="italic text-fg-muted">bukti belajar.</span>
+              </h2>
+            </Reveal>
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[.85fr_1.15fr]">
-            <div className="rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
-              <p className="meta-label mb-6 text-fg-subtle">Education / Role</p>
-              <div className="space-y-8">
-                <div>
-                  <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">2025 — Sekarang</p>
-                  <h3 className="mt-2 font-display text-[28px] leading-[1.15] tracking-[-0.01em] text-fg">S1 Informatika ITK</h3>
-                  <p className="mt-2 text-sm leading-7 text-fg-muted">Institut Teknologi Kalimantan, Angkatan 2025. Balikpapan, Kalimantan Timur.</p>
-                </div>
-                <div className="border-t border-border pt-6">
-                  <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">Organisasi</p>
-                  <h3 className="mt-2 font-display text-[24px] leading-[1.2] tracking-[-0.01em] text-fg">Staf BUMH HMIF ITK</h3>
-                  <p className="mt-1 font-sans text-sm text-fg-muted">Kabinet SOURCE</p>
-                  <p className="mt-3 text-sm leading-7 text-fg-muted">Berkontribusi pada kegiatan dan operasional himpunan mahasiswa Informatika ITK.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
-              <div className="mb-6 flex items-end justify-between gap-4">
-                <p className="meta-label text-fg-subtle">Dicoding Credentials</p>
-                <p className="font-mono text-[10px] tracking-[0.08em] text-fg-subtle">{CERTIFICATIONS.length} items</p>
-              </div>
-              <div className="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2">
-                {CERTIFICATIONS.map((cert, i) => (
-                  <div key={cert.title} className="bg-bg-elevated p-4 sm:p-5">
-                    <div className="mb-4 flex items-start justify-between gap-3">
-                      <span className="font-mono text-[10px] tracking-[0.12em] text-fg-subtle">CRED_{String(i + 1).padStart(2, "0")}</span>
-                      <span className="font-mono text-[10px] tracking-[0.08em] text-fg-muted">{cert.year}</span>
-                    </div>
-                    <h3 className="font-sans text-[14px] font-medium leading-6 text-fg">{cert.title}</h3>
-                    <p className="mt-2 font-mono text-[10px] tracking-[0.04em] text-fg-muted">{cert.issuer}</p>
+            <Reveal delay={0.08} y={20} className="h-full">
+              <div className="h-full rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
+                <p className="meta-label mb-6 text-fg-subtle">Education / Role</p>
+                <div className="space-y-8">
+                  <div>
+                    <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">2025 — Sekarang</p>
+                    <h3 className="mt-2 font-display text-[28px] leading-[1.15] tracking-[-0.01em] text-fg">S1 Informatika ITK</h3>
+                    <p className="mt-2 text-sm leading-7 text-fg-muted">Institut Teknologi Kalimantan, Angkatan 2025. Balikpapan, Kalimantan Timur.</p>
                   </div>
-                ))}
+                  <div className="border-t border-border pt-6">
+                    <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">Organisasi</p>
+                    <h3 className="mt-2 font-display text-[24px] leading-[1.2] tracking-[-0.01em] text-fg">Staf BUMH HMIF ITK</h3>
+                    <p className="mt-1 font-sans text-sm text-fg-muted">Kabinet SOURCE</p>
+                    <p className="mt-3 text-sm leading-7 text-fg-muted">Berkontribusi pada kegiatan dan operasional himpunan mahasiswa Informatika ITK.</p>
+                  </div>
+                </div>
               </div>
-            </div>
+            </Reveal>
+
+            <Reveal delay={0.14} y={20} className="h-full">
+              <div className="h-full rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
+                <div className="mb-6 flex items-end justify-between gap-4">
+                  <p className="meta-label text-fg-subtle">Dicoding Credentials</p>
+                  <p className="font-mono text-[10px] tracking-[0.08em] text-fg-subtle">{CERTIFICATIONS.length} items</p>
+                </div>
+                <Stagger className="grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2" stagger={0.06}>
+                  {CERTIFICATIONS.map((cert, i) => (
+                    <StaggerItem key={cert.title} className="bg-bg-elevated p-4 sm:p-5">
+                      <div className="mb-4 flex items-start justify-between gap-3">
+                        <span className="font-mono text-[10px] tracking-[0.12em] text-fg-subtle">CRED_{String(i + 1).padStart(2, "0")}</span>
+                        <span className="font-mono text-[10px] tracking-[0.08em] text-fg-muted">{cert.year}</span>
+                      </div>
+                      <h3 className="font-sans text-[14px] font-medium leading-6 text-fg">{cert.title}</h3>
+                      <p className="mt-2 font-mono text-[10px] tracking-[0.04em] text-fg-muted">{cert.issuer}</p>
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      <section id="milestones" ref={(el) => { sectionRefs.current.milestones = el; }} className="scroll-mt-28 relative overflow-hidden px-5 py-16 sm:px-6 sm:py-24">
+      {/* ------------------------------ MILESTONES ------------------------------- */}
+      <section
+        id="milestones"
+        ref={(el) => {
+          sectionRefs.current.milestones = el;
+        }}
+        className="relative scroll-mt-28 overflow-hidden px-5 py-16 sm:px-6 sm:py-24"
+      >
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          {/* top/bottom fade so particles feel natural */}
+          <div className="absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-bg to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-bg to-transparent" />
           <div className="absolute inset-0 mx-auto max-w-[1200px]">
             {[
-              { left: "8%", delay: "0s", duration: "7s" },
-              { left: "22%", delay: "1.4s", duration: "8s" },
-              { left: "41%", delay: "0.6s", duration: "6.5s" },
-              { left: "58%", delay: "2.2s", duration: "7.5s" },
-              { left: "73%", delay: "1s", duration: "9s" },
-              { left: "88%", delay: "2.8s", duration: "7.2s" },
+              { left: "6%", delay: 0, duration: 8.5, drift: 10, size: 72, opacity: 0.22 },
+              { left: "14%", delay: 1.6, duration: 10.5, drift: -8, size: 44, opacity: 0.14 },
+              { left: "24%", delay: 0.8, duration: 7.2, drift: 14, size: 90, opacity: 0.28 },
+              { left: "36%", delay: 2.4, duration: 9.8, drift: -12, size: 56, opacity: 0.16 },
+              { left: "48%", delay: 0.2, duration: 11.5, drift: 6, size: 38, opacity: 0.12 },
+              { left: "57%", delay: 1.2, duration: 7.8, drift: -16, size: 84, opacity: 0.26 },
+              { left: "68%", delay: 2.9, duration: 9.2, drift: 10, size: 52, opacity: 0.18 },
+              { left: "77%", delay: 0.6, duration: 12, drift: -6, size: 34, opacity: 0.12 },
+              { left: "86%", delay: 1.9, duration: 8.8, drift: 12, size: 76, opacity: 0.24 },
+              { left: "93%", delay: 3.2, duration: 10.2, drift: -10, size: 48, opacity: 0.15 },
             ].map((p, i) => (
-              <span
-                key={i}
-                className="particle-line"
-                style={{ left: p.left, animationDelay: p.delay, animationDuration: p.duration }}
-              />
+              <MilestoneParticle key={i} {...p} />
             ))}
           </div>
           <div className="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-border to-transparent opacity-60" />
@@ -761,48 +1197,58 @@ export function PortfolioPage() {
         <div className="relative z-10 mx-auto max-w-[1200px]">
           <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
-                <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
-                <span>Events &amp; Milestones</span>
+              <Reveal>
+                <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
+                  <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
+                  <span>Events &amp; Milestones</span>
+                </p>
+              </Reveal>
+              <Reveal delay={0.06}>
+                <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
+                  Perjalanan yang <span className="italic text-fg-muted">sedang berjalan.</span>
+                </h2>
+              </Reveal>
+            </div>
+            <Reveal delay={0.1} y={10}>
+              <p className="max-w-[420px] text-sm leading-7 text-fg-muted">
+                Beberapa titik penting selama kuliah dan proses belajar membangun.
               </p>
-              <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
-                Perjalanan yang <span className="italic text-fg-muted">sedang berjalan.</span>
-              </h2>
-            </div>
-            <p className="max-w-[420px] text-sm leading-7 text-fg-muted">
-              Beberapa titik penting selama kuliah dan proses belajar membangun.
-            </p>
+            </Reveal>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2" stagger={0.09}>
             {MILESTONES.map((m, i) => (
-              <div key={`${m.label}-${m.title}`} className="rounded-[16px] border border-border bg-bg-elevated/80 p-5 backdrop-blur-[2px] sm:p-6">
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">{m.label}</span>
-                  <span className="h-px flex-1 bg-border" aria-hidden="true" />
-                  <span className="font-mono text-[10px] tracking-[0.1em] text-fg-subtle">{String(i + 1).padStart(2, "0")}</span>
+              <StaggerItem key={`${m.label}-${m.title}`} className="h-full">
+                <div className="h-full rounded-[16px] border border-border bg-bg-elevated/80 p-5 backdrop-blur-[2px] sm:p-6">
+                  <div className="mb-4 flex items-center gap-3">
+                    <span className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">{m.label}</span>
+                    <span className="h-px flex-1 bg-border" aria-hidden="true" />
+                    <span className="font-mono text-[10px] tracking-[0.1em] text-fg-subtle">{String(i + 1).padStart(2, "0")}</span>
+                  </div>
+                  <h3 className="font-display text-[24px] leading-[1.2] tracking-[-0.01em] text-fg">{m.title}</h3>
+                  <p className="mt-2 text-sm leading-7 text-fg-muted">{m.detail}</p>
                 </div>
-                <h3 className="font-display text-[24px] leading-[1.2] tracking-[-0.01em] text-fg">{m.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-fg-muted">{m.detail}</p>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
 
-          <div className="mt-14 flex flex-col items-start justify-between gap-6 border-t border-border pt-8 sm:flex-row sm:items-end">
-            <div>
-              <p className="font-display text-[28px] italic tracking-[-0.01em] text-fg sm:text-[34px]">Punya ide atau ingin ngobrol?</p>
-              <p className="mt-2 text-sm text-fg-muted">Saya terbuka untuk kolaborasi, diskusi, dan kesempatan belajar.</p>
+          <Reveal delay={0.12} y={14}>
+            <div className="mt-14 flex flex-col items-start justify-between gap-6 border-t border-border pt-8 sm:flex-row sm:items-end">
+              <div>
+                <p className="font-display text-[28px] italic tracking-[-0.01em] text-fg sm:text-[34px]">Punya ide atau ingin ngobrol?</p>
+                <p className="mt-2 text-sm text-fg-muted">Saya terbuka untuk kolaborasi, diskusi, dan kesempatan belajar.</p>
+              </div>
+              <a
+                href="https://github.com/edwinkurniawan-ewq"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-3 rounded-[9999px] bg-accent px-6 font-mono text-[11px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
+              >
+                <span>Say hi</span>
+                <span aria-hidden="true">↗</span>
+              </a>
             </div>
-            <a
-              href="https://github.com/edwinkurniawan-ewq"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-3 rounded-[9999px] bg-accent px-6 font-mono text-[11px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
-            >
-              <span>Say hi</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -821,150 +1267,209 @@ export function PortfolioPage() {
         </div>
       </footer>
 
-      {selectedProject ? (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={`Case study: ${selectedProject.title}`}>
-          <button className="absolute inset-0 bg-bg/80 backdrop-blur-sm" aria-label="Tutup modal" onClick={closeProject} tabIndex={-1} />
-          <div className="relative z-10 flex max-h-[calc(100svh-1.5rem)] w-full max-w-[1180px] flex-col overflow-hidden rounded-[16px] border border-border bg-bg-elevated shadow-[0_24px_80px_rgba(0,0,0,0.35)]">
-            <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-6">
-              <div className="min-w-0">
-                <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.12em] text-fg-subtle">
-                  <span className="text-fg-muted">CASE STUDY</span>
-                  <span aria-hidden="true">/</span>
-                  <span className="uppercase">{selectedProject.category}</span>
+      {/* --------------------------- CASE STUDY MODAL ---------------------------- */}
+      <AnimatePresence>
+        {selectedProject ? (
+          <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={`Case study: ${selectedProject.title}`}>
+            <motion.button
+              className="absolute inset-0 bg-bg/72 backdrop-blur-md"
+              aria-label="Tutup modal"
+              onClick={closeProject}
+              tabIndex={-1}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.35, ease: EASE_EDITORIAL }}
+            />
+            <motion.div
+              className="relative z-10 flex max-h-[calc(100svh-1.5rem)] w-full max-w-[1180px] flex-col overflow-hidden rounded-[16px] border border-border bg-bg-elevated shadow-[0_24px_80px_rgba(0,0,0,0.35)]"
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 24, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.985 }}
+              transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 28, mass: 0.9 }}
+            >
+              <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-6">
+                <div className="min-w-0">
+                  <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.12em] text-fg-subtle">
+                    <span className="text-fg-muted">CASE STUDY</span>
+                    <span aria-hidden="true">/</span>
+                    <span className="uppercase">{selectedProject.category}</span>
+                  </div>
+                  <h3 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[36px]">{selectedProject.title}</h3>
+                  <p className="mt-2 max-w-[760px] text-sm leading-6 text-fg-muted">{selectedProject.description}</p>
                 </div>
-                <h3 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[36px]">{selectedProject.title}</h3>
-                <p className="mt-2 max-w-[760px] text-sm leading-6 text-fg-muted">{selectedProject.description}</p>
+                <div className="flex shrink-0 items-center gap-2">
+                  <a href={selectedProject.sourceRepoUrl} target="_blank" rel="noopener noreferrer" className="hidden h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg sm:inline-flex">
+                    <span>View Source</span>
+                    <ArrowUpRight size={13} />
+                  </a>
+                  <button ref={closeModalRef} onClick={closeProject} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-fg-muted transition-colors hover:border-border-strong hover:text-fg" aria-label="Tutup modal">
+                    <CloseIcon />
+                  </button>
+                </div>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <a href={selectedProject.sourceRepoUrl} target="_blank" rel="noopener noreferrer" className="hidden h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg sm:inline-flex">
-                  <span>View Source</span>
-                  <ArrowUpRight size={13} />
-                </a>
-                <button ref={closeModalRef} onClick={closeProject} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-fg-muted transition-colors hover:border-border-strong hover:text-fg" aria-label="Tutup modal">
+
+              <div className="flex items-center gap-2 border-b border-border px-4 py-3 sm:px-6" role="tablist" aria-label="Tab case study">
+                {([
+                  { id: "demo" as const, label: "Interactive Demo" },
+                  { id: "case" as const, label: "The Challenge & Solution" },
+                ]).map((tab) => {
+                  const active = caseTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      aria-selected={active}
+                      aria-controls={`case-tab-${tab.id}`}
+                      onClick={() => setCaseTab(tab.id)}
+                      className={`relative rounded-[9999px] px-4 py-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors ${
+                        active ? "text-accent-fg" : "border border-border text-fg-muted hover:border-border-strong hover:text-fg"
+                      }`}
+                    >
+                      {active ? (
+                        <motion.span layoutId="case-tab-pill" className="absolute inset-0 rounded-[9999px] bg-accent" transition={NAV_SPRING} />
+                      ) : null}
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
+                <div className="ml-auto hidden items-center gap-3 font-mono text-[10px] tracking-[0.06em] text-fg-subtle md:flex">
+                  <span>ESC to close</span>
+                </div>
+              </div>
+
+              <div className="min-h-0 overflow-auto">
+                <AnimatePresence mode="wait" initial={false}>
+                  {caseTab === "demo" ? (
+                    <motion.div
+                      key="demo"
+                      id="case-tab-demo"
+                      role="tabpanel"
+                      className="p-3 sm:p-5"
+                      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                      transition={{ duration: reducedMotion ? 0 : 0.35, ease: EASE_EDITORIAL }}
+                    >
+                      <div className="overflow-hidden rounded-[12px] border border-border bg-bg">
+                        <div className="flex items-center justify-between gap-3 border-b border-border bg-bg-muted/50 px-4 py-2.5">
+                          <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-fg-subtle">
+                            <span className="inline-block h-2 w-2 rounded-full bg-fg-muted/60" aria-hidden="true" />
+                            <span className="truncate">{selectedProject.demoUrl}</span>
+                          </div>
+                          <a href={selectedProject.demoUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:text-fg">
+                            Open in new tab ↗
+                          </a>
+                        </div>
+                        <iframe
+                          src={selectedProject.demoUrl}
+                          title={`Demo interaktif ${selectedProject.title}`}
+                          className="block h-[58vh] min-h-[420px] w-full bg-bg sm:h-[62vh]"
+                          loading="lazy"
+                          sandbox="allow-scripts allow-forms allow-popups"
+                        />
+                      </div>
+                      <p className="mt-3 font-mono text-[10px] tracking-[0.04em] text-fg-subtle">Demo lokal berjalan di browser. Tanpa instalasi.</p>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="case"
+                      id="case-tab-case"
+                      role="tabpanel"
+                      className="grid grid-cols-1 gap-0 lg:grid-cols-[1fr_1fr]"
+                      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                      transition={{ duration: reducedMotion ? 0 : 0.35, ease: EASE_EDITORIAL }}
+                    >
+                      <div className="border-b border-border p-5 sm:p-7 lg:border-b-0 lg:border-r">
+                        <p className="meta-label mb-4 text-fg-subtle">The Challenge</p>
+                        <p className="text-[15px] leading-[1.9] text-fg-muted">{selectedProject.challenge}</p>
+                        <div className="mt-8">
+                          <p className="meta-label mb-3 text-fg-subtle">Tech Stack</p>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedProject.techStack.map((t) => (
+                              <span key={t} className="border border-border bg-bg px-2.5 py-1.5 font-mono text-[10px] tracking-[0.04em] text-fg-muted">{t}</span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="p-5 sm:p-7">
+                        <p className="meta-label mb-4 text-fg-subtle">The Solution</p>
+                        <p className="text-[15px] leading-[1.9] text-fg-muted">{selectedProject.solution}</p>
+                        <div className="mt-8 border-t border-border pt-6">
+                          <p className="meta-label mb-3 text-fg-subtle">Technical Highlight</p>
+                          <p className="text-sm leading-7 text-fg-muted">{selectedProject.technicalHighlight}</p>
+                        </div>
+                        <div className="mt-8 flex flex-wrap gap-2">
+                          <button onClick={() => setCaseTab("demo")} className="inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg">
+                            <span>Coba Live Demo</span>
+                            <span aria-hidden="true">→</span>
+                          </button>
+                          <a href={selectedProject.sourceRepoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg">
+                            <span>View Source</span>
+                            <ArrowUpRight size={13} />
+                          </a>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </motion.div>
+          </div>
+        ) : null}
+      </AnimatePresence>
+
+      {/* ----------------------------- HELP MODAL -------------------------------- */}
+      <AnimatePresence>
+        {showHelp ? (
+          <div className="fixed inset-0 z-[90] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+            <motion.button
+              className="absolute inset-0 bg-bg/70 backdrop-blur-sm"
+              aria-label="Tutup bantuan"
+              onClick={() => setShowHelp(false)}
+              tabIndex={-1}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.25, ease: EASE_EDITORIAL }}
+            />
+            <motion.div
+              className="relative z-10 w-full max-w-[520px] rounded-[16px] border border-border bg-bg-elevated p-6 shadow-[0_24px_80px_rgba(0,0,0,0.3)]"
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
+              transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 28 }}
+            >
+              <div className="mb-5 flex items-start justify-between gap-4">
+                <div>
+                  <p className="meta-label mb-2 text-fg-subtle">Keyboard Nav</p>
+                  <h3 className="font-display text-[28px] leading-none tracking-[-0.02em] text-fg">Shortcuts</h3>
+                </div>
+                <button ref={closeHelpRef} onClick={() => setShowHelp(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-fg-muted hover:border-border-strong hover:text-fg" aria-label="Tutup">
                   <CloseIcon />
                 </button>
               </div>
-            </div>
-
-            <div className="flex items-center gap-2 border-b border-border px-4 py-3 sm:px-6" role="tablist" aria-label="Tab case study">
-              {([
-                { id: "demo" as const, label: "Interactive Demo" },
-                { id: "case" as const, label: "The Challenge & Solution" },
-              ]).map((tab) => {
-                const active = caseTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    role="tab"
-                    aria-selected={active}
-                    aria-controls={`case-tab-${tab.id}`}
-                    onClick={() => setCaseTab(tab.id)}
-                    className={`rounded-[9999px] px-4 py-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors ${
-                      active ? "bg-accent text-accent-fg" : "border border-border text-fg-muted hover:border-border-strong hover:text-fg"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-              <div className="ml-auto hidden items-center gap-3 font-mono text-[10px] tracking-[0.06em] text-fg-subtle md:flex">
-                <span>ESC to close</span>
+              <div className="space-y-0 border-t border-border">
+                {[
+                  ["Tab / Shift+Tab", "Pindah fokus antar elemen interaktif"],
+                  ["Enter / Space", "Aktifkan tombol, link, atau kartu"],
+                  ["← / →", "Pindah antar kartu proyek (saat fokus di kartu)"],
+                  ["Alt + 1..6", "Lompat ke section (Home, Work, Stack, Expertise, Credentials, Milestones)"],
+                  ["?", "Buka / tutup bantuan shortcut"],
+                  ["Esc", "Tutup modal / bantuan"],
+                ].map(([key, desc]) => (
+                  <div key={key} className="grid grid-cols-[140px_1fr] gap-4 border-b border-border py-3 text-sm">
+                    <span className="font-mono text-[11px] tracking-[0.04em] text-fg">{key}</span>
+                    <span className="text-fg-muted">{desc}</span>
+                  </div>
+                ))}
               </div>
-            </div>
-
-            <div className="min-h-0 overflow-auto">
-              {caseTab === "demo" ? (
-                <div id="case-tab-demo" role="tabpanel" className="p-3 sm:p-5">
-                  <div className="overflow-hidden rounded-[12px] border border-border bg-bg">
-                    <div className="flex items-center justify-between gap-3 border-b border-border bg-bg-muted/50 px-4 py-2.5">
-                      <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-fg-subtle">
-                        <span className="inline-block h-2 w-2 rounded-full bg-fg-muted/60" aria-hidden="true" />
-                        <span className="truncate">{selectedProject.demoUrl}</span>
-                      </div>
-                      <a href={selectedProject.demoUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:text-fg">
-                        Open in new tab ↗
-                      </a>
-                    </div>
-                    <iframe
-                      src={selectedProject.demoUrl}
-                      title={`Demo interaktif ${selectedProject.title}`}
-                      className="block h-[58vh] min-h-[420px] w-full bg-bg sm:h-[62vh]"
-                      loading="lazy"
-                      sandbox="allow-scripts allow-forms allow-popups"
-                    />
-                  </div>
-                  <p className="mt-3 font-mono text-[10px] tracking-[0.04em] text-fg-subtle">Demo lokal berjalan di browser. Tanpa instalasi.</p>
-                </div>
-              ) : (
-                <div id="case-tab-case" role="tabpanel" className="grid grid-cols-1 gap-0 lg:grid-cols-[1fr_1fr]">
-                  <div className="border-b border-border p-5 sm:p-7 lg:border-b-0 lg:border-r">
-                    <p className="meta-label mb-4 text-fg-subtle">The Challenge</p>
-                    <p className="text-[15px] leading-[1.9] text-fg-muted">{selectedProject.challenge}</p>
-                    <div className="mt-8">
-                      <p className="meta-label mb-3 text-fg-subtle">Tech Stack</p>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedProject.techStack.map((t) => (
-                          <span key={t} className="border border-border bg-bg px-2.5 py-1.5 font-mono text-[10px] tracking-[0.04em] text-fg-muted">{t}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="p-5 sm:p-7">
-                    <p className="meta-label mb-4 text-fg-subtle">The Solution</p>
-                    <p className="text-[15px] leading-[1.9] text-fg-muted">{selectedProject.solution}</p>
-                    <div className="mt-8 border-t border-border pt-6">
-                      <p className="meta-label mb-3 text-fg-subtle">Technical Highlight</p>
-                      <p className="text-sm leading-7 text-fg-muted">{selectedProject.technicalHighlight}</p>
-                    </div>
-                    <div className="mt-8 flex flex-wrap gap-2">
-                      <button onClick={() => setCaseTab("demo")} className="inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg">
-                        <span>Coba Live Demo</span>
-                        <span aria-hidden="true">→</span>
-                      </button>
-                      <a href={selectedProject.sourceRepoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg">
-                        <span>View Source</span>
-                        <ArrowUpRight size={13} />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+            </motion.div>
           </div>
-        </div>
-      ) : null}
-
-      {showHelp ? (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
-          <button className="absolute inset-0 bg-bg/70 backdrop-blur-sm" aria-label="Tutup bantuan" onClick={() => setShowHelp(false)} tabIndex={-1} />
-          <div className="relative z-10 w-full max-w-[520px] rounded-[16px] border border-border bg-bg-elevated p-6 shadow-[0_24px_80px_rgba(0,0,0,0.3)]">
-            <div className="mb-5 flex items-start justify-between gap-4">
-              <div>
-                <p className="meta-label mb-2 text-fg-subtle">Keyboard Nav</p>
-                <h3 className="font-display text-[28px] leading-none tracking-[-0.02em] text-fg">Shortcuts</h3>
-              </div>
-              <button ref={closeHelpRef} onClick={() => setShowHelp(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-fg-muted hover:border-border-strong hover:text-fg" aria-label="Tutup">
-                <CloseIcon />
-              </button>
-            </div>
-            <div className="space-y-0 border-t border-border">
-              {[
-                ["Tab / Shift+Tab", "Pindah fokus antar elemen interaktif"],
-                ["Enter / Space", "Aktifkan tombol, link, atau kartu"],
-                ["← / →", "Pindah antar kartu proyek (saat fokus di kartu)"],
-                ["Alt + 1..6", "Lompat ke section (Home, Work, Stack, Expertise, Credentials, Milestones)"],
-                ["?", "Buka / tutup bantuan shortcut"],
-                ["Esc", "Tutup modal / bantuan"],
-              ].map(([key, desc]) => (
-                <div key={key} className="grid grid-cols-[140px_1fr] gap-4 border-b border-border py-3 text-sm">
-                  <span className="font-mono text-[11px] tracking-[0.04em] text-fg">{key}</span>
-                  <span className="text-fg-muted">{desc}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : null}
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

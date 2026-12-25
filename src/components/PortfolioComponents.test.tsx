@@ -76,7 +76,7 @@ describe("Portfolio page (editorial bento)", () => {
     expect(iframe.getAttribute("sandbox")).toContain("allow-scripts");
 
     fireEvent.click(screen.getByRole("tab", { name: /The Challenge & Solution/i }));
-    expect(screen.getByText("The Challenge")).toBeInTheDocument();
+    expect(await screen.findByText("The Challenge")).toBeInTheDocument();
     expect(screen.getByText("The Solution")).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Tutup modal" })[1]);
