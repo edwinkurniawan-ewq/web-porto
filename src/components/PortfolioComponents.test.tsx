@@ -1,4 +1,4 @@
-﻿import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+﻿import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PortfolioPage } from "@/components/PortfolioPage";
 
@@ -55,7 +55,7 @@ describe("Portfolio page (editorial bento)", () => {
     expect(photo).toHaveAttribute("src", "/profile.jpg");
   });
 
-  it("renders all 6 project cards with direct GitHub links, demo, and case study actions", () => {
+  it("renders all 6 project cards with direct GitHub links and case study actions", () => {
     render(<PortfolioPage />);
 
     expect(screen.getByRole("heading", { name: "Wowit OS" })).toBeInTheDocument();
@@ -72,8 +72,8 @@ describe("Portfolio page (editorial bento)", () => {
     const caseButtons = screen.getAllByRole("button", { name: /Buka case study/i });
     expect(caseButtons).toHaveLength(6);
 
-    const demoButtons = screen.getAllByRole("button", { name: /Coba demo/i });
-    expect(demoButtons).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: /Coba demo/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Buka Situs/i })).not.toBeInTheDocument();
 
     const githubLinks = screen.getAllByRole("link", { name: /^Lihat di GitHub:/i });
     expect(githubLinks).toHaveLength(6);
@@ -85,19 +85,25 @@ describe("Portfolio page (editorial bento)", () => {
     expect(githubLinks[5]).toHaveAttribute("href", "https://github.com/edwinkurniawan-ewq/KopiNusantara");
   });
 
-  it("opens case study modal with interactive demo iframe and challenge/solution", async () => {
+  it("opens clean case study modal without iframe or demo tabs", async () => {
     render(<PortfolioPage />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Coba demo Wowit OS/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Buka case study Wowit OS/i }));
 
-    expect(screen.getByRole("dialog", { name: /Case study: Wowit OS/i })).toBeInTheDocument();
-    const iframe = screen.getByTitle("Demo interaktif Wowit OS") as HTMLIFrameElement;
-    expect(iframe).toHaveAttribute("src", "/demos/wowit-os.html");
-    expect(iframe.getAttribute("sandbox")).toContain("allow-scripts");
+    const dialog = screen.getByRole("dialog", { name: /Case study: Wowit OS/i });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.querySelector("iframe")).toBeNull();
+    expect(within(dialog).queryByRole("tablist")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: /The Challenge & Solution/i }));
-    expect(await screen.findByText("The Challenge")).toBeInTheDocument();
-    expect(screen.getByText("The Solution")).toBeInTheDocument();
+    expect(within(dialog).getByText("Ringkasan Proyek")).toBeInTheDocument();
+    expect(within(dialog).getByText("Tech Stack")).toBeInTheDocument();
+    expect(await within(dialog).findByText("The Challenge")).toBeInTheDocument();
+    expect(within(dialog).getByText("The Solution")).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: /Lihat Repository di GitHub/i })).toHaveAttribute(
+      "href",
+      "https://github.com/edwinkurniawan-ewq/mini-os",
+    );
+    expect(within(dialog).queryByRole("link", { name: /Buka Aplikasi Live/i })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Tutup modal" })[1]);
     await waitFor(() => {
@@ -105,27 +111,19 @@ describe("Portfolio page (editorial bento)", () => {
     });
   });
 
-  it("opens case study directly for repo-only projects without an iframe", async () => {
-    render(<PortfolioPage />);
-
-    fireEvent.click(screen.getByRole("button", { name: /Buka case study Sistem Karyawan PT AIYAIYA/i }));
-
-    expect(screen.getByRole("dialog", { name: /Case study: Sistem Karyawan PT AIYAIYA/i })).toBeInTheDocument();
-    expect(await screen.findByText("The Challenge")).toBeInTheDocument();
-    expect(screen.queryByRole("tab", { name: /Interactive Demo/i })).not.toBeInTheDocument();
-  });
-
   it("opens case study for Kopi Nusantara with GitHub source link", async () => {
     render(<PortfolioPage />);
 
     fireEvent.click(screen.getByRole("button", { name: /Buka case study Kopi Nusantara/i }));
 
-    expect(screen.getByRole("dialog", { name: /Case study: Kopi Nusantara/i })).toBeInTheDocument();
-    expect(await screen.findByText("The Challenge")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /View Source/i })[0]).toHaveAttribute(
+    const dialog = screen.getByRole("dialog", { name: /Case study: Kopi Nusantara/i });
+    expect(dialog).toBeInTheDocument();
+    expect(await within(dialog).findByText("The Challenge")).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: /Lihat Repository di GitHub/i })).toHaveAttribute(
       "href",
       "https://github.com/edwinkurniawan-ewq/KopiNusantara",
     );
+    expect(dialog.querySelector("iframe")).toBeNull();
   });
 
   it("renders 11 verified credentials, PDF archive, contacts, milestones, and keyboard help", async () => {

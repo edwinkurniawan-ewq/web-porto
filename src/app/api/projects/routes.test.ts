@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import { GET as getHealth } from "@/app/api/health/route";
 import { GET as getProjects } from "@/app/api/projects/route";
 import { GET as getProjectById } from "@/app/api/projects/[id]/route";
-import { GET as getDemoStatus } from "@/app/api/projects/[id]/demo-status/route";
 
 vi.mock("next/server", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next/server")>();
@@ -64,20 +63,5 @@ describe("API Route Handlers", () => {
       } as never,
     );
     expect(missingRes.status).toBe(404);
-  });
-
-  it("GET /api/projects/[id]/demo-status returns embed status for valid project", async () => {
-    const res = await getDemoStatus(
-      new NextRequest(
-        "http://localhost:3000/api/projects/550e8400-e29b-41d4-a716-446655440001/demo-status",
-      ),
-      {
-        params: Promise.resolve({ id: "550e8400-e29b-41d4-a716-446655440001" }),
-      } as never,
-    );
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.embeddable).toBe(true);
-    expect(body.originType).toBe("local");
   });
 });

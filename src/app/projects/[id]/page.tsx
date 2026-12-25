@@ -9,7 +9,6 @@ import {
   ExternalLink,
   FolderGit2,
 } from "lucide-react";
-import { DemoViewer } from "@/components/DemoViewer";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { getAllProjects } from "@/repositories/projectRepository";
 import { getProjectDetail } from "@/services/projectService";
@@ -115,60 +114,40 @@ export default async function ProjectDetailPage({
         </p>
       </header>
 
-      {/* Area Demo Iframe (F2) */}
-      <div className="mb-10">
-        {project.demoUrl ? (
-          <DemoViewer
-            key={project.id}
-            projectId={project.id}
-            projectTitle={project.title}
-            demoUrl={project.demoUrl}
-            fallbackProject={adjacentProjects.next}
-          />
-        ) : (
-          <section
-            aria-labelledby="demo-unavailable-heading"
-            className="rounded-base border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-neutral-900"
-          >
-            <h2
-              id="demo-unavailable-heading"
-              className="font-heading text-lg font-semibold text-neutral-900 dark:text-neutral-100"
-            >
-              {project.statusBadge ?? "Repo-only"}
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-              Proyek ini belum memiliki demo interaktif di browser. Jelajahi kode sumber dan dokumentasinya langsung di GitHub.
-            </p>
-            <a
-              href={project.sourceRepoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex h-10 items-center gap-2 rounded-base bg-primary-500 px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary-600"
-            >
-              <FolderGit2 size={16} aria-hidden="true" />
-              <span>Lihat di GitHub</span>
-              <ExternalLink size={14} aria-hidden="true" />
-            </a>
-          </section>
-        )}
-      </div>
-
-      {/* Tautan Sumber Kode & Highlight Teknis (F3 — teks biasa di bawah area demo) */}
+      {/* Ringkasan Proyek & Highlight Teknis */}
       <section
         aria-labelledby="source-and-highlights-heading"
         className="mb-12 rounded-base border border-neutral-200 bg-background p-6 dark:border-neutral-800 dark:bg-neutral-900"
       >
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-[70ch] space-y-2">
+          <div className="max-w-[70ch] space-y-4">
             <h2
               id="source-and-highlights-heading"
               className="font-heading text-[22px] leading-[30px] font-semibold text-neutral-900 dark:text-neutral-100"
             >
-              Highlight Implementasi & Tantangan Teknis
+              Ringkasan Proyek &amp; Highlight Implementasi
             </h2>
             <p className="text-base leading-6 text-neutral-700 dark:text-neutral-300">
               {project.technicalHighlight}
             </p>
+            <div className="grid gap-4 border-t border-neutral-200 pt-4 sm:grid-cols-2 dark:border-neutral-800">
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">
+                  The Challenge
+                </h3>
+                <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+                  {project.challenge}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">
+                  The Solution
+                </h3>
+                <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+                  {project.solution}
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-start md:items-end">
@@ -179,9 +158,20 @@ export default async function ProjectDetailPage({
               className="inline-flex h-11 items-center justify-center gap-2 rounded-base bg-primary-500 px-5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 md:h-10 dark:bg-neutral-100 dark:text-primary-900 dark:hover:bg-neutral-200"
             >
               <FolderGit2 size={16} aria-hidden="true" />
-              <span>View Source</span>
+              <span>Lihat Repository di GitHub ↗</span>
               <ExternalLink size={14} aria-hidden="true" />
             </a>
+            {project.liveUrl ? (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-base border border-neutral-300 px-5 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:h-10 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+              >
+                <span>Buka Aplikasi Live ↗</span>
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            ) : null}
             <a
               href={project.sourceRepoUrl}
               target="_blank"
@@ -231,7 +221,7 @@ export default async function ProjectDetailPage({
                   </p>
                 </div>
                 <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-primary-500 dark:text-neutral-200">
-                  <span>Buka Demo</span>
+                  <span>Lihat Studi Kasus</span>
                   <ArrowRight size={14} aria-hidden="true" />
                 </div>
               </Link>

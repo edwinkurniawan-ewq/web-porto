@@ -101,14 +101,12 @@ Aturan: heading utama boleh italic serif untuk aksen editorial; body tetap Inter
 - Filter kategori (chip/pill): `All`, `Systems & OS`, `AI & Game Dev`, `Web & Full-Stack`.
 - Grid 2 kolom desktop, 1 kolom mobile dengan `items-stretch` dan `h-full` pada kartu agar 6 kartu tersusun rapi 3 baris penuh (desktop) dengan tinggi seragam per baris. Card menampilkan judul, deskripsi singkat, tech stack, badge status bila ada, dan aksi.
 - Aksi di bagian bawah setiap kartu (langsung terlihat, tanpa membuka modal dulu):
-  - `Lihat di GitHub ↗` — tautan eksternal ke `sourceRepoUrl` (selalu ada).
-  - `Coba Demo` — hanya bila `demoUrl` tersedia; membuka modal pada tab `Interactive Demo`.
-  - `Studi Kasus` — membuka modal pada tab `The Challenge & Solution`.
-- Modal case study:
-  - Tab: `Interactive Demo` (default bila ada demo) dan `The Challenge & Solution`. Untuk `demoUrl: null`, tab demo disembunyikan dan ditampilkan notice repo-only dengan tautan GitHub.
-  - Tab Interactive Demo: iframe merender file HTML lokal dari `/demos/*.html` (sesuai `demoUrl` proyek). Ada judul iframe, tombol buka tab baru, dan sandbox aman.
-  - Konten case study: `The Challenge` dan `The Solution` (teks jelas), plus metadata stack/sumber.
-  - Tombol `View Source` membuka repo di tab baru.
+  - `Lihat di GitHub ↗` — tombol utama, tautan eksternal ke `sourceRepoUrl` (selalu ada).
+  - `Studi Kasus` — membuka modal detail proyek.
+  - `Buka Situs ↗` — hanya bila `liveUrl` tersedia (proyek web yang benar-benar sudah deploy), tautan eksternal ke situs live.
+- Modal case study (tanpa tab demo / tanpa `<iframe>`):
+  - Konten: `Ringkasan Proyek`, `Tech Stack`, `The Challenge`, dan `The Solution` (teks jelas).
+  - Tombol aksi: `Lihat Repository di GitHub ↗` (selalu ada) dan `Buka Aplikasi Live ↗` (hanya jika `liveUrl` tersedia).
   - Modal bisa ditutup (Esc, klik backdrop, tombol close), fokus ter-trap.
 
 ### 02 · Tech Stack & Expertise
@@ -133,7 +131,6 @@ Aturan: heading utama boleh italic serif untuk aksen editorial; body tetap Inter
 - Focus-visible wajib; jangan hilangkan outline tanpa pengganti.
 - Target sentuh minimal 44px di mobile.
 - Gambar punya alt bermakna; dekorasi murni `aria-hidden`.
-- Iframe demo punya `title`, `loading="lazy"`, dan `sandbox` yang aman.
 - Toggle tema dan filter memiliki state `aria-pressed`/`aria-selected` yang sesuai.
 
 ## 7. Token siap pakai (Tailwind CSS v4 @theme)

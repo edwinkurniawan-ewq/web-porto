@@ -80,7 +80,7 @@ Aturan: heading utama boleh italic serif untuk aksen editorial; body tetap Inter
 - Keyboard: semua item focus-visible dengan ring `--focus`.
 
 ### Keyboard Nav Widget (pojok kiri bawah)
-- Kecil, fixed bottom-left, teks meta: `Keyboard Nav: Tab / ?`.
+- Kecil, fixed bottom-left pada `left-16` agar tidak tertutup badge dev Next.js, teks meta: `Keyboard Nav: Tab / ?`.
 - `?` membuka ringkas shortcut (modal kecil) atau tooltip; `Tab` navigasi normal browser.
 - Jangan mengganggu konten; opacity muted, kontras tetap terbaca.
 
@@ -91,20 +91,22 @@ Aturan: heading utama boleh italic serif untuk aksen editorial; body tetap Inter
   - Handle/meta: `@edwinkurniawan-ewq` (JetBrains Mono)
   - Afiliasi: `Informatika ITK Angkatan 2025, Balikpapan` (Inter/Meta)
 - Kanan: **Graphite Portrait Card** menampilkan `/profile.jpg`.
-  - Default grayscale (filter `grayscale(100%) contrast(1.05)`), border tipis, radius card.
-  - Hover/focus/klik: transisi ke berwarna (`grayscale(0)`); state klik bisa toggle (aksesibel via button/wrapper).
+  - Render langsung tag `<img src="/profile.jpg" alt="Edwin Kurniawan Eka Julianda" className="w-full h-full object-cover" />` di dalam container `aspect-[6/7] min-h-[360px]`; **jangan** menggantinya dengan placeholder/fallback inisial "EK".
+  - Default grayscale, border tipis, radius card.
+  - Hover/klik: transisi ke berwarna; state klik bisa toggle (aksesibel via button/wrapper).
   - Ada caption/meta kecil (opsional) dengan JetBrains Mono.
 
 ### 01 · Featured Studies (Bento Grid 2 Kolom)
 - Header section: label `01 · Featured Studies` (JetBrains Mono) + heading serif.
 - Filter kategori (chip/pill): `All`, `Systems & OS`, `AI & Game Dev`, `Web & Full-Stack`.
-- Grid 2 kolom desktop, 1 kolom mobile. Card menampilkan judul, deskripsi singkat, tech stack, aksi.
-- Aksi card: `Inspect` / `Live Demo` membuka **Case Study Modal**.
-- Modal case study:
-  - Tab: `Interactive Demo` (default) dan `Case Study`/detail.
-  - Tab Interactive Demo: iframe merender file HTML lokal dari `/demos/*.html` (sesuai `demoUrl` proyek). Ada loading state, tombol buka tab baru, dan fallback error.
-  - Konten case study: `The Challenge` dan `The Solution` (teks jelas), plus metadata stack/sumber.
-  - Tombol `View Source` membuka repo di tab baru.
+- Grid 2 kolom desktop, 1 kolom mobile dengan `items-stretch` dan `h-full` pada kartu agar 6 kartu tersusun rapi 3 baris penuh (desktop) dengan tinggi seragam per baris. Card menampilkan judul, deskripsi singkat, tech stack, badge status bila ada, dan aksi.
+- Aksi di bagian bawah setiap kartu (langsung terlihat, tanpa membuka modal dulu):
+  - `Lihat di GitHub ↗` — tombol utama, tautan eksternal ke `sourceRepoUrl` (selalu ada).
+  - `Studi Kasus` — membuka modal detail proyek.
+  - `Buka Situs ↗` — hanya bila `liveUrl` tersedia (proyek web yang benar-benar sudah deploy), tautan eksternal ke situs live.
+- Modal case study (tanpa tab demo / tanpa `<iframe>`):
+  - Konten: `Ringkasan Proyek`, `Tech Stack`, `The Challenge`, dan `The Solution` (teks jelas).
+  - Tombol aksi: `Lihat Repository di GitHub ↗` (selalu ada) dan `Buka Aplikasi Live ↗` (hanya jika `liveUrl` tersedia).
   - Modal bisa ditutup (Esc, klik backdrop, tombol close), fokus ter-trap.
 
 ### 02 · Tech Stack & Expertise
@@ -114,15 +116,21 @@ Aturan: heading utama boleh italic serif untuk aksen editorial; body tetap Inter
   - pemisah border tipis, hover subtle.
 
 ### 03 · Education, Credentials & Milestones
-- Education/Credentials: riwayat `S1 Informatika ITK` & `Staf BUMH HMIF ITK Kabinet SOURCE`; grid sertifikasi Dicoding.
+- Education/Role: `S1 Informatika ITK` (Angkatan 2025, NIM 11251082) & `Staf BUMH HMIF ITK Kabinet SOURCE`, lengkap dengan domisili Balikpapan.
+- Header section menyediakan tombol `Arsip PDF Drive ↗` ke arsip PDF sertifikat.
+- Grid kartu bersih untuk 11 sertifikat Dicoding terverifikasi: nomor kredensial, judul, penerbit, tanggal terbit, dan tautan `Verifikasi ↗` ke URL kredensial.
 - Events & Milestones: daftar/timeline penutup dengan efek partikel garis vertikal cahaya (halus, dekoratif, non-blocking, respect reduced motion).
+
+### 04 · About Me & Kontak
+- Kartu profil ringkas: nama lengkap, NIM 11251082, Informatika ITK Angkatan 2025, Staf BUMH HMIF ITK Kabinet SOURCE, Balikpapan.
+- Kartu kontak interaktif dengan token yang sama: GitHub `@edwinkurniawan-ewq`, Instagram `@fang_sanz`, dan WhatsApp (`https://wa.me/${WHATSAPP_NUMBER}`) + tombol `Salin nomor` dengan umpan balik `Tersalin ✓`.
+- Konstanta `WHATSAPP_NUMBER` diletakkan di bagian atas `src/components/PortfolioPage.tsx` agar mudah diisi.
 
 ## 6. Aksesibilitas & Interaksi
 - Semua kontrol bisa keyboard (Tab/Shift+Tab/Enter/Space/Esc).
 - Focus-visible wajib; jangan hilangkan outline tanpa pengganti.
 - Target sentuh minimal 44px di mobile.
 - Gambar punya alt bermakna; dekorasi murni `aria-hidden`.
-- Iframe demo punya `title`, `loading="lazy"`, dan `sandbox` yang aman.
 - Toggle tema dan filter memiliki state `aria-pressed`/`aria-selected` yang sesuai.
 
 ## 7. Token siap pakai (Tailwind CSS v4 @theme)

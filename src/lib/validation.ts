@@ -7,12 +7,6 @@ export const projectIdSchema = z
   .trim()
   .uuid("ID proyek harus berupa UUID yang valid.");
 
-export function isValidLocalDemoPath(value: string): boolean {
-  if (!value.startsWith("/demos/")) return false;
-  if (value.startsWith("//") || value.includes("..")) return false;
-  return /^\/demos\/[a-zA-Z0-9._/-]+$/.test(value);
-}
-
 export function isValidHttpUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
@@ -22,23 +16,12 @@ export function isValidHttpUrl(value: string): boolean {
   }
 }
 
-export function isExternalDemoUrl(demoUrl: string): boolean {
-  return isValidHttpUrl(demoUrl);
-}
-
-export function getDemoSandboxAttributes(demoUrl: string): string {
-  if (isExternalDemoUrl(demoUrl)) {
-    return "allow-scripts allow-forms allow-same-origin allow-popups";
-  }
-  return "allow-scripts allow-forms allow-popups";
-}
-
-export const safeDemoUrlSchema = z
+export const safeLiveUrlSchema = z
   .string()
   .trim()
   .refine(
-    (value) => isValidLocalDemoPath(value) || isValidHttpUrl(value),
-    "URL demo harus berupa path /demos/* atau URL HTTP/HTTPS yang valid.",
+    isValidHttpUrl,
+    "URL situs live harus berupa URL HTTP/HTTPS yang valid.",
   );
 
 export const safeRepoUrlSchema = z
@@ -60,7 +43,7 @@ export const projectSchema = z.object({
   title: z.string().trim().min(1).max(120),
   description: z.string().trim().min(1).max(500),
   techStack: z.array(z.string().trim().min(1).max(40)).min(1),
-  demoUrl: safeDemoUrlSchema.nullable(),
+  liveUrl: safeLiveUrlSchema.optional(),
   sourceRepoUrl: safeRepoUrlSchema,
   statusBadge: z.string().trim().min(1).max(60).optional(),
   thumbnailPath: z.string().trim().min(1).nullable(),

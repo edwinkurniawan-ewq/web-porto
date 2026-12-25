@@ -22,7 +22,6 @@ import type { Project, ProjectCategory } from "@/types/project";
 
 type Theme = "dark" | "light";
 type SectionId = "home" | "work" | "stack" | "expertise" | "credentials" | "milestones";
-type CaseStudyTab = "demo" | "case";
 
 const NAV_ITEMS: { id: SectionId; label: string }[] = [
   { id: "home", label: "Home" },
@@ -155,7 +154,7 @@ const MILESTONES = [
   { label: "2025", title: "Mulai Studi Informatika ITK", detail: "Angkatan 2025, Balikpapan." },
   { label: "2025", title: "Staf BUMH HMIF ITK Kabinet SOURCE", detail: "Kontribusi pada kegiatan dan operasional himpunan." },
   { label: "2026", title: "Sertifikasi Dicoding & AWS AI Academy", detail: "Android, Kotlin, ML fundamentals, dan spec-driven workflow." },
-  { label: "2026", title: "Membangun Proyek & Demo Publik", detail: "Systems, AI/game dev, dan web — bisa dicoba langsung di browser." },
+  { label: "2026", title: "Membangun Proyek & Studi Kasus Publik", detail: "Systems, AI/game dev, dan web — kode sumber terbuka di GitHub." },
 ];
 
 const EASE_EDITORIAL: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -470,7 +469,7 @@ function ProjectBentoCard({
 }: {
   project: Project;
   index: number;
-  onOpen: (p: Project, tab?: CaseStudyTab) => void;
+  onOpen: (p: Project) => void;
   buttonRef: (el: HTMLButtonElement | null) => void;
 }) {
   const reduced = useReducedMotion();
@@ -540,39 +539,37 @@ function ProjectBentoCard({
       </div>
 
       <div className="relative z-10 mt-8 flex flex-wrap items-center gap-2 border-t border-border pt-5">
-        {project.demoUrl ? (
-          <button
-            onClick={() => onOpen(project, "demo")}
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
-            aria-label={`Coba demo ${project.title}`}
-          >
-            <span>Coba Demo</span>
-            <span aria-hidden="true">↗</span>
-          </button>
-        ) : null}
-        <button
-          ref={buttonRef}
-          onClick={() => onOpen(project, "case")}
-          className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] px-4 font-mono text-[10px] tracking-[0.12em] transition-colors duration-200 ${
-            project.demoUrl
-              ? "border border-border text-fg-muted hover:border-border-strong hover:text-fg"
-              : "bg-accent text-accent-fg hover:-translate-y-px"
-          }`}
-          aria-label={`Buka case study ${project.title}`}
-        >
-          <span>Studi Kasus</span>
-        </button>
         <a
           href={project.sourceRepoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
           aria-label={`Lihat di GitHub: ${project.title}`}
         >
           <GitHubIcon size={13} />
           <span>Lihat di GitHub</span>
           <span aria-hidden="true">↗</span>
         </a>
+        <button
+          ref={buttonRef}
+          onClick={() => onOpen(project)}
+          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors duration-200 hover:border-border-strong hover:text-fg"
+          aria-label={`Buka case study ${project.title}`}
+        >
+          <span>Studi Kasus</span>
+        </button>
+        {project.liveUrl ? (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+            aria-label={`Buka situs ${project.title}`}
+          >
+            <span>Buka Situs</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ) : null}
       </div>
     </motion.article>
   );
@@ -624,7 +621,6 @@ export function PortfolioPage() {
   const [activeCategory, setActiveCategory] = useState<"All" | ProjectCategory>("All");
   const [activeTech, setActiveTech] = useState<string>("All");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [caseTab, setCaseTab] = useState<CaseStudyTab>("demo");
   const [showHelp, setShowHelp] = useState(false);
   const [openExpertise, setOpenExpertise] = useState<string>("01");
   const [copiedNumber, setCopiedNumber] = useState(false);
@@ -701,9 +697,8 @@ export function PortfolioPage() {
     return PROJECTS_DATA.filter((p) => p.category === activeCategory);
   }, [activeCategory]);
 
-  const openProject = useCallback((project: Project, tab?: CaseStudyTab) => {
+  const openProject = useCallback((project: Project) => {
     setSelectedProject(project);
-    setCaseTab(tab ?? (project.demoUrl ? "demo" : "case"));
   }, []);
 
   const closeProject = useCallback(() => setSelectedProject(null), []);
@@ -942,7 +937,7 @@ export function PortfolioPage() {
                 Mahasiswa Informatika <span className="text-fg">Institut Teknologi Kalimantan Angkatan 2025 (NIM 11251082)</span>, Staf{" "}
                 <span className="text-fg">BUMH HMIF ITK Kabinet SOURCE</span>, berdomisili di Balikpapan. Suka membangun dari fondasi:{" "}
                 <span className="text-fg">systems programming</span>, <span className="text-fg">game/algorithm</span>, dan{" "}
-                <span className="text-fg">web engineering</span>. Di sini kamu bisa coba demo proyek langsung.
+                <span className="text-fg">web engineering</span>. Jelajahi studi kasus dan kode sumber proyeknya di sini.
               </p>
             </Reveal>
 
@@ -1013,7 +1008,7 @@ export function PortfolioPage() {
               </Reveal>
               <Reveal delay={0.12}>
                 <p className="mt-4 max-w-[620px] text-sm leading-7 text-fg-muted sm:text-[15px]">
-                  6 proyek asli: coba demo langsung di browser, baca studi kasus, atau buka repositori GitHub-nya dari kartu.
+                  6 proyek asli: buka repositori GitHub atau baca studi kasusnya langsung dari kartu.
                 </p>
               </Reveal>
             </div>
@@ -1584,152 +1579,72 @@ export function PortfolioPage() {
                     <span className="text-fg-muted">CASE STUDY</span>
                     <span aria-hidden="true">/</span>
                     <span className="uppercase">{selectedProject.category}</span>
+                    {selectedProject.statusBadge ? (
+                      <>
+                        <span aria-hidden="true">/</span>
+                        <span className="rounded-[9999px] border border-border px-2 py-0.5 text-fg">{selectedProject.statusBadge}</span>
+                      </>
+                    ) : null}
                   </div>
                   <h3 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[36px]">{selectedProject.title}</h3>
-                  <p className="mt-2 max-w-[760px] text-sm leading-6 text-fg-muted">{selectedProject.description}</p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <a href={selectedProject.sourceRepoUrl} target="_blank" rel="noopener noreferrer" className="hidden h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg sm:inline-flex">
-                    <span>View Source</span>
-                    <ArrowUpRight size={13} />
-                  </a>
+                <div className="flex shrink-0 items-center gap-3">
+                  <span className="hidden font-mono text-[10px] tracking-[0.06em] text-fg-subtle md:inline">ESC to close</span>
                   <button ref={closeModalRef} onClick={closeProject} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-fg-muted transition-colors hover:border-border-strong hover:text-fg" aria-label="Tutup modal">
                     <CloseIcon />
                   </button>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 border-b border-border px-4 py-3 sm:px-6" role="tablist" aria-label="Tab case study">
-                {([
-                  ...(selectedProject.demoUrl
-                    ? [{ id: "demo" as const, label: "Interactive Demo" }]
-                    : []),
-                  { id: "case" as const, label: "The Challenge & Solution" },
-                ]).map((tab) => {
-                  const active = caseTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      role="tab"
-                      aria-selected={active}
-                      aria-controls={`case-tab-${tab.id}`}
-                      onClick={() => setCaseTab(tab.id)}
-                      className={`relative rounded-[9999px] px-4 py-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors ${
-                        active ? "text-accent-fg" : "border border-border text-fg-muted hover:border-border-strong hover:text-fg"
-                      }`}
-                    >
-                      {active ? (
-                        <motion.span layoutId="case-tab-pill" className="absolute inset-0 rounded-[9999px] bg-accent" transition={NAV_SPRING} />
-                      ) : null}
-                      <span className="relative z-10">{tab.label}</span>
-                    </button>
-                  );
-                })}
-                <div className="ml-auto hidden items-center gap-3 font-mono text-[10px] tracking-[0.06em] text-fg-subtle md:flex">
-                  <span>ESC to close</span>
+              <div className="min-h-0 overflow-auto p-5 sm:p-7">
+                <div className="mb-8 border-b border-border pb-8">
+                  <p className="meta-label mb-4 text-fg-subtle">Ringkasan Proyek</p>
+                  <p className="max-w-[760px] text-[15px] leading-[1.9] text-fg">{selectedProject.description}</p>
+                  <p className="mt-3 max-w-[760px] text-sm leading-7 text-fg-muted">{selectedProject.technicalHighlight}</p>
+                  <div className="mt-6">
+                    <p className="meta-label mb-3 text-fg-subtle">Tech Stack</p>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedProject.techStack.map((t) => (
+                        <span key={t} className="border border-border bg-bg px-2.5 py-1.5 font-mono text-[10px] tracking-[0.04em] text-fg-muted">{t}</span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              <div className="min-h-0 overflow-auto">
-                <AnimatePresence mode="wait" initial={false}>
-                  {caseTab === "demo" ? (
-                    <motion.div
-                      key="demo"
-                      id="case-tab-demo"
-                      role="tabpanel"
-                      className="p-3 sm:p-5"
-                      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                      transition={{ duration: reducedMotion ? 0 : 0.35, ease: EASE_EDITORIAL }}
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
+                  <div>
+                    <p className="meta-label mb-4 text-fg-subtle">The Challenge</p>
+                    <p className="text-[15px] leading-[1.9] text-fg-muted">{selectedProject.challenge}</p>
+                  </div>
+                  <div>
+                    <p className="meta-label mb-4 text-fg-subtle">The Solution</p>
+                    <p className="text-[15px] leading-[1.9] text-fg-muted">{selectedProject.solution}</p>
+                  </div>
+                </div>
+
+                <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-border pt-6">
+                  <a
+                    href={selectedProject.sourceRepoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
+                  >
+                    <GitHubIcon size={13} />
+                    <span>Lihat Repository di GitHub</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  {selectedProject.liveUrl ? (
+                    <a
+                      href={selectedProject.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
                     >
-                      {selectedProject.demoUrl ? (
-                        <>
-                          <div className="overflow-hidden rounded-[12px] border border-border bg-bg">
-                            <div className="flex items-center justify-between gap-3 border-b border-border bg-bg-muted/50 px-4 py-2.5">
-                              <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] text-fg-subtle">
-                                <span className="inline-block h-2 w-2 rounded-full bg-fg-muted/60" aria-hidden="true" />
-                                <span className="truncate">{selectedProject.demoUrl}</span>
-                              </div>
-                              <a href={selectedProject.demoUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:text-fg">
-                                Open in new tab ↗
-                              </a>
-                            </div>
-                            <iframe
-                              src={selectedProject.demoUrl}
-                              title={`Demo interaktif ${selectedProject.title}`}
-                              className="block h-[58vh] min-h-[420px] w-full bg-bg sm:h-[62vh]"
-                              loading="lazy"
-                              sandbox="allow-scripts allow-forms allow-popups"
-                            />
-                          </div>
-                          <p className="mt-3 font-mono text-[10px] tracking-[0.04em] text-fg-subtle">Demo lokal berjalan di browser. Tanpa instalasi.</p>
-                        </>
-                      ) : (
-                        <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[12px] border border-border bg-bg px-6 py-10 text-center">
-                          <p className="meta-label text-fg-subtle">{selectedProject.statusBadge ?? "Repo-only"}</p>
-                          <p className="mt-3 max-w-[420px] text-sm leading-7 text-fg-muted">
-                            Proyek ini belum memiliki demo interaktif di browser. Buka repositori GitHub untuk melihat kode sumbernya.
-                          </p>
-                          <a
-                            href={selectedProject.sourceRepoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-6 inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg"
-                          >
-                            <GitHubIcon size={13} />
-                            <span>Lihat di GitHub</span>
-                            <span aria-hidden="true">↗</span>
-                          </a>
-                        </div>
-                      )}
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="case"
-                      id="case-tab-case"
-                      role="tabpanel"
-                      className="grid grid-cols-1 gap-0 lg:grid-cols-[1fr_1fr]"
-                      initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                      transition={{ duration: reducedMotion ? 0 : 0.35, ease: EASE_EDITORIAL }}
-                    >
-                      <div className="border-b border-border p-5 sm:p-7 lg:border-b-0 lg:border-r">
-                        <p className="meta-label mb-4 text-fg-subtle">The Challenge</p>
-                        <p className="text-[15px] leading-[1.9] text-fg-muted">{selectedProject.challenge}</p>
-                        <div className="mt-8">
-                          <p className="meta-label mb-3 text-fg-subtle">Tech Stack</p>
-                          <div className="flex flex-wrap gap-2">
-                            {selectedProject.techStack.map((t) => (
-                              <span key={t} className="border border-border bg-bg px-2.5 py-1.5 font-mono text-[10px] tracking-[0.04em] text-fg-muted">{t}</span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="p-5 sm:p-7">
-                        <p className="meta-label mb-4 text-fg-subtle">The Solution</p>
-                        <p className="text-[15px] leading-[1.9] text-fg-muted">{selectedProject.solution}</p>
-                        <div className="mt-8 border-t border-border pt-6">
-                          <p className="meta-label mb-3 text-fg-subtle">Technical Highlight</p>
-                          <p className="text-sm leading-7 text-fg-muted">{selectedProject.technicalHighlight}</p>
-                        </div>
-                        <div className="mt-8 flex flex-wrap gap-2">
-                          {selectedProject.demoUrl ? (
-                            <button onClick={() => setCaseTab("demo")} className="inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg">
-                              <span>Coba Live Demo</span>
-                              <span aria-hidden="true">→</span>
-                            </button>
-                          ) : null}
-                          <a href={selectedProject.sourceRepoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg">
-                            <span>View Source</span>
-                            <ArrowUpRight size={13} />
-                          </a>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                      <span>Buka Aplikasi Live</span>
+                      <ArrowUpRight size={13} />
+                    </a>
+                  ) : null}
+                </div>
               </div>
             </motion.div>
           </div>

@@ -65,7 +65,7 @@ export function ProjectCatalog({ projects, techStacks }: ProjectCatalogProps) {
           </h2>
           <p className="text-sm text-neutral-500 dark:text-neutral-400">
             Menampilkan {filteredProjects.length} dari {projects.length} proyek
-            dengan demo siap dijalankan.
+            beserta studi kasus dan repositori sumbernya.
           </p>
         </div>
 

@@ -1,6 +1,6 @@
 ﻿# AGENTS.md — Editorial & Interactive Bento Portfolio (Edwin Kurniawan)
 
-> Project: website portofolio pribadi Edwin Kurniawan (Editorial & Interactive Bento Portfolio, gaya @yashiro-nyx). Pengunjung bisa mencoba demo proyek langsung di website tanpa instal apa pun.
+> Project: website portofolio pribadi Edwin Kurniawan (Editorial & Interactive Bento Portfolio, gaya @yashiro-nyx). Pengunjung bisa membaca studi kasus, membuka repositori GitHub, dan mengunjungi situs live bila tersedia.
 > Tech Stack: Next.js (App Router, fullstack API di Next.js bila diperlukan), TypeScript, Tailwind CSS v4, Vercel.
 > Note: `CLAUDE.md` imports this file (`@AGENTS.md`) as the single source of truth.
 
@@ -16,7 +16,7 @@
 - Gunakan penamaan file, tipe, dan variabel yang konsisten dengan struktur folder yang sudah ada di repository.
 - Tulis kode ringkas, modular, dan hindari duplikasi logika (ekstrak helper jika pola berulang).
 - Di Next.js App Router, utamakan Server Components secara default dan gunakan `'use client'` hanya untuk komponen interaktif.
-- Sumber konten proyek utama ada di `src/data/projects.ts`; demo lokal statis ada di `public/demos/*.html` dan dirender via iframe modal.
+- Sumber konten proyek utama ada di `src/data/projects.ts`; `liveUrl?: string` opsional hanya untuk proyek web yang sudah deploy, tanpa simulasi demo HTML lokal / iframe.
 
 ## 3. Aturan "Jangan Lakukan X" (Guardrails)
 - **Jangan kerjakan fitur di luar scope**: Selalu cek bagian *Batasan Scope* dan *Non-Goals* di `docs/PRD.md` sebelum menambah modul baru.

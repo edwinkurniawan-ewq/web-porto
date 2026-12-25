@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s | Edwin Kurniawan",
   },
   description:
-    "Portofolio Edwin Kurniawan Eka Julianda. Mahasiswa Informatika ITK 2025. Demo proyek interaktif, studi kasus, dan kredensial — langsung di browser.",
+    "Portofolio Edwin Kurniawan Eka Julianda. Mahasiswa Informatika ITK 2025. Studi kasus proyek, repositori GitHub, dan kredensial terverifikasi.",
 };
 
 const themeInitScript = `

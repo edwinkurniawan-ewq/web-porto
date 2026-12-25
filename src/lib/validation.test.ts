@@ -2,27 +2,11 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PROJECTS_DATA } from "@/data/projects";
-import {
-  getDemoSandboxAttributes,
-  isExternalDemoUrl,
-  isValidHttpUrl,
-  isValidLocalDemoPath,
-  projectSchema,
-} from "@/lib/validation";
+import { isValidHttpUrl, projectSchema } from "@/lib/validation";
 
 describe("validation and URL security boundaries", () => {
-  it("accepts valid local /demos/* paths and rejects traversal or protocol-relative paths", () => {
-    expect(isValidLocalDemoPath("/demos/json-workbench.html")).toBe(true);
-    expect(isValidLocalDemoPath("/demos/sub/app.html")).toBe(true);
-
-    expect(isValidLocalDemoPath("/demos/../secret")).toBe(false);
-    expect(isValidLocalDemoPath("//evil.example/demo.html")).toBe(false);
-    expect(isValidLocalDemoPath("/other/demo.html")).toBe(false);
-    expect(isValidLocalDemoPath("javascript:alert(1)")).toBe(false);
-  });
-
   it("validates HTTP/HTTPS URLs and rejects dangerous schemes", () => {
-    expect(isValidHttpUrl("https://my-demo.vercel.app")).toBe(true);
+    expect(isValidHttpUrl("https://my-app.vercel.app")).toBe(true);
     expect(isValidHttpUrl("http://localhost:3001")).toBe(true);
 
     expect(isValidHttpUrl("javascript:alert(1)")).toBe(false);
@@ -30,33 +14,15 @@ describe("validation and URL security boundaries", () => {
     expect(isValidHttpUrl("/demos/local.html")).toBe(false);
   });
 
-  it("applies strict sandbox attributes without allow-same-origin for local demos", () => {
-    const localSandbox = getDemoSandboxAttributes("/demos/json-workbench.html");
-    expect(localSandbox).toContain("allow-scripts");
-    expect(localSandbox).toContain("allow-forms");
-    expect(localSandbox).not.toContain("allow-same-origin");
-
-    const externalUrl = "https://my-app.vercel.app";
-    expect(isExternalDemoUrl(externalUrl)).toBe(true);
-    const externalSandbox = getDemoSandboxAttributes(externalUrl);
-    expect(externalSandbox).toContain("allow-scripts");
-    expect(externalSandbox).toContain("allow-same-origin");
-  });
-
   it("validates every hardcoded project against projectSchema and verifies local assets exist", () => {
-    expect(PROJECTS_DATA.length).toBeGreaterThanOrEqual(3);
+    expect(PROJECTS_DATA.length).toBe(6);
 
     for (const project of PROJECTS_DATA) {
       const parsed = projectSchema.safeParse(project);
       expect(parsed.success).toBe(true);
 
-      if (project.demoUrl && !isExternalDemoUrl(project.demoUrl)) {
-        const demoFile = path.join(
-          process.cwd(),
-          "public",
-          project.demoUrl.replace(/^\//, ""),
-        );
-        expect(existsSync(demoFile)).toBe(true);
+      if (project.liveUrl) {
+        expect(isValidHttpUrl(project.liveUrl)).toBe(true);
       }
 
       if (project.thumbnailPath) {
@@ -68,5 +34,22 @@ describe("validation and URL security boundaries", () => {
         expect(existsSync(thumbFile)).toBe(true);
       }
     }
+  });
+
+  it("allows optional liveUrl only for valid HTTP/HTTPS URLs", () => {
+    const base = PROJECTS_DATA[0];
+
+    expect(projectSchema.safeParse({ ...base, liveUrl: undefined }).success).toBe(true);
+    expect(
+      projectSchema.safeParse({ ...base, liveUrl: "https://app.example.com" })
+        .success,
+    ).toBe(true);
+    expect(
+      projectSchema.safeParse({ ...base, liveUrl: "javascript:alert(1)" })
+        .success,
+    ).toBe(false);
+    expect(
+      projectSchema.safeParse({ ...base, liveUrl: "/demos/local.html" }).success,
+    ).toBe(false);
   });
 });

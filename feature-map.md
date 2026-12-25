@@ -11,14 +11,14 @@ flowchart TD
   w["Buka 01 · Featured Studies"]
   f["Filter kategori proyek"]
   c["Pilih kartu proyek"]
+  gh(["Lihat di GitHub ↗"]):::terminal
+  site(["Buka Situs ↗ bila liveUrl tersedia"]):::terminal
   m["Buka modal case study"]
-  t{"Tab dipilih?"}:::decision
-  d["Coba Interactive Demo (iframe /demos/*.html)"]
-  cs["Baca The Challenge & The Solution"]
-  src(["Buka View Source / repo"]):::terminal
+  cs["Baca Ringkasan, Tech Stack, The Challenge & The Solution"]
+  repo(["Lihat Repository di GitHub ↗"]):::terminal
   ts["Lihat Tech Stack & Expertise"]
   ec["Lihat Education, Credentials & Milestones"]
-  contact(["Klik Say hi ↗"]):::terminal
+  contact(["Hubungi lewat About Me & Kontak / Say hi ↗"]):::terminal
 
   %% Edges
   s --> h
@@ -29,12 +29,11 @@ flowchart TD
   n -->|CTA| contact
   w --> f
   f --> c
-  c --> m
-  m --> t
-  t -->|Interactive Demo| d
-  t -->|Case Study| cs
-  d --> src
-  cs --> src
+  c --> gh
+  c -->|bila liveUrl| site
+  c -->|Studi Kasus| m
+  m --> cs
+  cs --> repo
 
   %% Styling
   classDef terminal fill:#1f1f1f,stroke:#525252,color:#f5f5f4,stroke-width:1.5px;
@@ -46,8 +45,8 @@ flowchart TD
 2. Pengunjung memakai floating pill navbar / scroll / keyboard (`Tab`, `?`) untuk berpindah section.
 3. Pengunjung mengaktifkan toggle `DARK/LIGHT` bila ingin mengganti tema.
 4. Di `01 · Featured Studies`, pengunjung memfilter kategori (`All`, `Systems & OS`, `AI & Game Dev`, `Web & Full-Stack`).
-5. Pengunjung memilih proyek lalu klik `Inspect` / `Live Demo`.
-6. Modal case study terbuka; pengunjung mencoba demo lokal di tab `Interactive Demo` (iframe `/demos/*.html`) atau membaca `The Challenge` dan `The Solution`.
-7. Pengunjung membuka `View Source` untuk melihat repo, atau menutup modal dan lanjut ke section lain.
-8. Pengunjung meninjau `Tech Stack & Expertise`, lalu `Education, Credentials & Milestones`.
-9. Pengunjung menghubungi lewat `Say hi ↗` (selesai).
+5. Pengunjung dapat langsung membuka repositori lewat `Lihat di GitHub ↗`, atau situs live lewat `Buka Situs ↗` bila `liveUrl` tersedia.
+6. Pengunjung mengklik `Studi Kasus` untuk membuka modal yang menampilkan `Ringkasan Proyek`, `Tech Stack`, `The Challenge`, dan `The Solution` (tanpa tab demo / iframe).
+7. Di dalam modal, pengunjung dapat menekan `Lihat Repository di GitHub ↗` (dan `Buka Aplikasi Live ↗` bila `liveUrl` tersedia), lalu menutup modal.
+8. Pengunjung meninjau `Tech Stack & Expertise`, `Education, Credentials & Milestones`, lalu `About Me & Kontak`.
+9. Pengunjung menghubungi lewat GitHub, Instagram, WhatsApp, atau `Say hi ↗` (selesai).

@@ -46,7 +46,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           href={`/projects/${project.id}`}
           className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-base bg-primary-500 px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 md:h-10 dark:bg-neutral-100 dark:text-primary-900 dark:hover:bg-neutral-200"
         >
-          <span>Lihat Demo</span>
+          <span>Lihat Studi Kasus</span>
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
 
