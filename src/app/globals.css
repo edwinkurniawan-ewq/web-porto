@@ -17,6 +17,7 @@
   --color-accent-fg: #0a0a0a;
   --color-focus: #d4d4d4;
   --color-danger: #dc2626;
+  --color-accent-blue: #38bdf8;
 
   --radius-pill: 9999px;
   --radius-card: 16px;
@@ -96,6 +97,14 @@ body::before {
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
   }
+  /* Latar grid/gradient halus untuk pratinjau screenshot mobile 9:16 */
+  .mobile-preview-backdrop {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--color-border) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-border) 55%, transparent) 1px, transparent 1px),
+      radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--color-fg) 8%, transparent), transparent 68%);
+    background-size: 24px 24px, 24px 24px, 100% 100%;
+  }
 }
 
 /* Vertical light particle effect for milestones */
@@ -125,6 +134,28 @@ body::before {
   opacity: 0;
 }
 
+/* Seamless infinite tech stack ticker */
+@keyframes tech-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.tech-marquee-viewport {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.tech-marquee-track {
+  animation: tech-marquee 44s linear infinite;
+  will-change: transform;
+}
+.tech-marquee-viewport:hover .tech-marquee-track,
+.tech-marquee-viewport:focus-within .tech-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -133,5 +164,20 @@ body::before {
     animation: none !important;
     opacity: 0.12 !important;
     transform: none !important;
+  }
+  .tech-marquee-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .tech-marquee-track {
+    animation: none;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 1rem;
+    will-change: auto;
+  }
+  .tech-marquee-duplicate {
+    display: none;
   }
 }

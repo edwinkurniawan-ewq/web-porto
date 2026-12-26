@@ -15,7 +15,7 @@ describe("validation and URL security boundaries", () => {
   });
 
   it("validates every hardcoded project against projectSchema and verifies local assets exist", () => {
-    expect(PROJECTS_DATA.length).toBe(6);
+    expect(PROJECTS_DATA.length).toBe(4);
 
     for (const project of PROJECTS_DATA) {
       const parsed = projectSchema.safeParse(project);
@@ -25,14 +25,13 @@ describe("validation and URL security boundaries", () => {
         expect(isValidHttpUrl(project.liveUrl)).toBe(true);
       }
 
-      if (project.thumbnailPath) {
-        const thumbFile = path.join(
-          process.cwd(),
-          "public",
-          project.thumbnailPath.replace(/^\//, ""),
-        );
-        expect(existsSync(thumbFile)).toBe(true);
-      }
+      expect(project.thumbnailUrl.startsWith("/thumbnails/")).toBe(true);
+      const thumbFile = path.join(
+        process.cwd(),
+        "public",
+        project.thumbnailUrl.replace(/^\//, ""),
+      );
+      expect(existsSync(thumbFile)).toBe(true);
     }
   });
 

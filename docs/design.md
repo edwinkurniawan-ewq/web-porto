@@ -29,6 +29,7 @@ Gunakan CSS custom properties sebagai source of truth. Nilai hex hanya boleh mun
 | `--accent-fg` | `#0A0A0A` | `#F5F5F4` | Teks di atas accent |
 | `--focus` | `#D4D4D4` | `#171717` | Focus ring |
 | `--danger` | `#DC2626` | `#B91C1C` | Error (jarang, hanya bila perlu) |
+| `--accent-blue` | `#38BDF8` | `#38BDF8` | Garis aksen biru halus (hover/fokus/active expertise) |
 
 ### Kontras (WCAG)
 - Teks utama (`--fg`) terhadap `--bg` wajib >= 4.5:1 (kedua mode memenuhi).
@@ -68,7 +69,7 @@ Aturan: heading utama boleh italic serif untuk aksen editorial; body tetap Inter
   - `--radius-card`: 16px (bento card, modal).
   - `--radius-sm`: 8px (button/input kecil).
 - Border: 1px solid `--border` default; hindari shadow kecuali modal (`0 8px 32px rgba(0,0,0,0.25)` max).
-- Motion: 180–280ms, `ease-out`; hover warna/opacity/transform kecil (`translateY(-2px)` max). Hormati `prefers-reduced-motion`.
+- Motion: 180–280ms, `ease-out`; hover warna/opacity/transform kecil (`translateY(-2px)` max). Koreografi khusus: ticker linear tanpa jeda + garis aksen biru dengan kurva `[0.22, 1, 0.36, 1]`. Hormati `prefers-reduced-motion`.
 
 ## 5. Komponen Kunci
 
@@ -96,24 +97,36 @@ Aturan: heading utama boleh italic serif untuk aksen editorial; body tetap Inter
   - Hover/klik: transisi ke berwarna; state klik bisa toggle (aksesibel via button/wrapper).
   - Ada caption/meta kecil (opsional) dengan JetBrains Mono.
 
-### 01 · Featured Studies (Bento Grid 2 Kolom)
-- Header section: label `01 · Featured Studies` (JetBrains Mono) + heading serif.
-- Filter kategori (chip/pill): `All`, `Systems & OS`, `AI & Game Dev`, `Web & Full-Stack`.
-- Grid 2 kolom desktop, 1 kolom mobile dengan `items-stretch` dan `h-full` pada kartu agar 6 kartu tersusun rapi 3 baris penuh (desktop) dengan tinggi seragam per baris. Card menampilkan judul, deskripsi singkat, tech stack, badge status bila ada, dan aksi.
+### 01 · Work (Bento Grid 2x2)
+- Header section: label `01 · Work` (JetBrains Mono), heading serif, dan subjudul `Kumpulan studi kasus dan eksplorasi teknis dari sistem operasi, struktur data, hingga aplikasi mobile.`
+- Setiap `<section>` memakai `scroll-mt-28` agar tidak tertutup navbar saat diklik.
+- Filter kategori (chip/pill): `All`, `Systems & OS`, `AI & Game Dev`, `Mobile & Web`.
+- Grid 2x2 desktop (2 kolom), 1 kolom mobile dengan `items-stretch` dan `h-full` pada kartu agar 4 kartu tersusun rapi 2 baris penuh (desktop) dengan tinggi seragam per baris.
+- Frame thumbnail di bagian atas kartu: `aspect-[16/9] w-full overflow-hidden border-b border-border bg-bg-muted flex items-center justify-center relative`.
+  - Desktop/landscape (`!isMobileScreenshot`): `<img>` memenuhi container (`h-full w-full object-cover`) dengan zoom halus `group-hover:scale-[1.03]`.
+  - Mobile (`isMobileScreenshot: true`, Kopi Nusantara): `<img>` tegak `aspect-[9/16] h-[88%] w-auto rounded-md border border-border object-cover shadow-md` di tengah container di atas latar grid/gradient halus (`.mobile-preview-backdrop`) agar screenshot HP tampil utuh tanpa terpotong.
 - Aksi di bagian bawah setiap kartu (langsung terlihat, tanpa membuka modal dulu):
   - `Lihat di GitHub ↗` — tombol utama, tautan eksternal ke `sourceRepoUrl` (selalu ada).
   - `Studi Kasus` — membuka modal detail proyek.
   - `Buka Situs ↗` — hanya bila `liveUrl` tersedia (proyek web yang benar-benar sudah deploy), tautan eksternal ke situs live.
-- Modal case study (tanpa tab demo / tanpa `<iframe>`):
+- Modal case study:
+  - Preview gambar yang sama di bagian atas modal.
   - Konten: `Ringkasan Proyek`, `Tech Stack`, `The Challenge`, dan `The Solution` (teks jelas).
   - Tombol aksi: `Lihat Repository di GitHub ↗` (selalu ada) dan `Buka Aplikasi Live ↗` (hanya jika `liveUrl` tersedia).
   - Modal bisa ditutup (Esc, klik backdrop, tombol close), fokus ter-trap.
 
 ### 02 · Tech Stack & Expertise
-- Deretan ikon teknologi + filter/tab teknologi (filter menyorot item relevan; tidak memfilter proyek kecuali dinyatakan jelas di UI).
-- Daftar keahlian bernomor `01–04` bergaya baris horizontal tipis:
-  - layout: nomor mono | judul serif italic | deskripsi singkat Inter.
-  - pemisah border tipis, hover subtle.
+Tata letak 2 layer bertingkat (atas–bawah), bukan 2 kolom:
+
+- **Layer 1 (Atas) — Seamless Infinite Tech Stack Ticker**:
+  - Heading `02 — TECH STACK · Alat yang saya pakai.` di atas marquee, dilanjutkan judul serif editorial.
+  - Marquee horizontal tanpa putus berisi logo ikon SVG + label untuk seluruh stack: C, C++, Python, Kotlin, Android, JavaScript, TypeScript, Next.js, Tailwind CSS, QEMU, Pygame, Git.
+  - Duplikasi array 2x dengan animasi linear tanpa jeda (`translateX(0) -> translateX(-50%)`), fade transparan di sisi kiri/kanan container via `mask-image`.
+  - Pause otomatis saat kursor hover / fokus keyboard (`animation-play-state: paused`); hormati `prefers-reduced-motion` (animasi dimatikan, salinan duplikat disembunyikan, item dibungkus rapi).
+- **Layer 2 (Bawah) — Expertise Accordion (01–04)**:
+  - Daftar keahlian bernomor `01–04` tepat di bawah Layer 1 dalam container lebar penuh yang proporsional; baris horizontal tipis: nomor mono | judul serif italic | deskripsi singkat Inter saat terbuka.
+  - Garis aksen biru halus (`--accent-blue` / `#38BDF8`) di bagian bawah setiap baris, meluncur mulus dari kiri ke kanan (`scaleX(0 -> 1)`, easing `[0.22, 1, 0.36, 1]`) saat hover/fokus sebelum diklik, dan tetap menyala penuh saat item aktif.
+  - Transisi buka/tutup deskripsi halus (height + opacity, kurva `EASE_EDITORIAL`).
 
 ### 03 · Education, Credentials & Milestones
 - Education/Role: `S1 Informatika ITK` (Angkatan 2025, NIM 11251082) & `Staf BUMH HMIF ITK Kabinet SOURCE`, lengkap dengan domisili Balikpapan.
@@ -153,6 +166,7 @@ Aturan: heading utama boleh italic serif untuk aksen editorial; body tetap Inter
   --color-accent-fg: #0A0A0A;
   --color-focus: #D4D4D4;
   --color-danger: #DC2626;
+  --color-accent-blue: #38BDF8;
 
   --radius-pill: 9999px;
   --radius-card: 16px;

@@ -16,7 +16,7 @@ Developer butuh cara cepat membuktikan kemampuan nyata tanpa simulasi buatan. We
 - Organisasi: **Staf BUMH HMIF ITK Kabinet SOURCE**
 - Domisili: **Balikpapan**
 - Foto profil: `/profile.jpg` (dirender langsung via tag `<img>` di Graphite Portrait Card, tanpa fallback "EK")
-- Sumber proyek: `src/data/projects.ts` (**6 proyek asli**) dengan `sourceRepoUrl` wajib dan `liveUrl?: string` opsional (khusus proyek web yang benar-benar bisa diakses online); tidak ada simulasi demo HTML lokal / iframe
+- Sumber proyek: `src/data/projects.ts` (**4 proyek utama**) dengan `sourceRepoUrl` wajib, `thumbnailUrl` wajib, `isMobileScreenshot?: boolean` opsional, dan `liveUrl?: string` opsional (khusus proyek web yang benar-benar bisa diakses online)
 - Kredensial: **11 sertifikat Dicoding terverifikasi** dengan tanggal terbit, tautan verifikasi, dan tombol `Arsip PDF Drive ↗`
 - Kontak: GitHub `@edwinkurniawan-ewq`, Instagram `@fang_sanz`, WhatsApp `https://wa.me/${WHATSAPP_NUMBER}` (konstanta `WHATSAPP_NUMBER` di `src/components/PortfolioPage.tsx` + tombol salin nomor), serta CTA `Say hi ↗`
 
@@ -29,6 +29,7 @@ Selesai jika:
 - Toggle tema mengubah Dark Mode (`#0a0a0a`) / Light Mode (`#f5f5f4`) dan tersimpan (localStorage) dengan default mengikuti preferensi sistem.
 - Navbar responsif (mobile: menu ringkas/tetap usable) dan semua item keyboard-accessible.
 - Widget pojok kiri bawah menampilkan `Keyboard Nav: Tab / ?` pada posisi `left-16` agar tidak tertutup badge dev Next.js; `?` membuka bantuan shortcut ringkas.
+- Setiap `<section>` memakai `scroll-mt-28` agar target navigasi tidak tertutup navbar saat diklik.
 
 ### F2. Hero Section (Editorial + ASCII)
 Pengguna langsung memahami identitas pemilik portofolio.
@@ -38,24 +39,26 @@ Selesai jika:
 - Graphite Portrait Card langsung merender `<img src="/profile.jpg" alt="Edwin Kurniawan Eka Julianda" className="w-full h-full object-cover" />` di dalam container `aspect-[6/7] min-h-[360px]` tanpa fallback "EK"; filter grayscale default dengan toggle warna saat hover/klik.
 - Layout desktop dua kolom (teks kiri, portrait kanan), mobile stack rapi.
 
-### F3. 01 · Featured Studies (Bento Grid + Case Study Modal)
-Pengguna dapat memfilter proyek, membaca studi kasus, dan membuka repositori GitHub (atau situs live bila tersedia).
+### F3. 01 · Work (Bento Grid + Case Study Modal)
+Pengguna dapat memfilter proyek, melihat pratinjau visual, membaca studi kasus, dan membuka repositori GitHub (atau situs live bila tersedia).
 Selesai jika:
-- Section berlabel `01 · Featured Studies` dengan bento grid 2 kolom (desktop) / 1 kolom (mobile).
-- Filter kategori tersedia: `All`, `Systems & OS`, `AI & Game Dev`, `Web & Full-Stack`.
-- 6 proyek asli dari `src/data/projects.ts` tampil sesuai kategori: Wowit OS, Tsaritsa: Searching for Gnosis, The Programmer's Nightmare, Sistem Karyawan PT AIYAIYA, MABG (My Asisten Belajar Gwej), dan Kopi Nusantara. Grid 2 kolom desktop / 1 kolom mobile dengan tinggi kartu seragam per baris (6 kartu = 3 baris penuh di desktop).
+- Section berlabel `01 · Work` dengan subjudul `Kumpulan studi kasus dan eksplorasi teknis dari sistem operasi, struktur data, hingga aplikasi mobile.`
+- Filter kategori tersedia: `All`, `Systems & OS`, `AI & Game Dev`, `Mobile & Web`.
+- **4 proyek utama** dari `src/data/projects.ts` tampil sesuai kategori: Wowit OS, Tsaritsa: Searching for Gnosis, The Programmer's Nightmare, dan Kopi Nusantara. Grid 2x2 (2 kolom desktop / 1 kolom mobile) dengan tinggi kartu seragam per baris.
+- Frame thumbnail di bagian atas tiap kartu: `aspect-[16/9] w-full overflow-hidden border-b border-border bg-bg-muted flex items-center justify-center relative`.
+  - Desktop/landscape (`!isMobileScreenshot`): `<img>` memenuhi container (`h-full w-full object-cover`, zoom halus saat hover).
+  - Mobile (`isMobileScreenshot: true`, Kopi Nusantara): `<img>` tegak `aspect-[9/16] h-[88%] w-auto rounded-md border object-cover` di tengah container di atas latar grid/gradient halus agar screenshot HP tampil utuh tanpa terpotong.
 - Bagian bawah setiap kartu selalu menampilkan tombol utama `Lihat di GitHub ↗` (ke `sourceRepoUrl`) dan tombol `Studi Kasus` (membuka modal detail).
 - Tombol `Buka Situs ↗` hanya muncul secara kondisional bila proyek memiliki `liveUrl` (proyek web yang benar-benar sudah deploy).
-- Badge status ditampilkan di kartu untuk status khusus (`Desktop App / Java`, `In Development / v2 Planned`, `Static Web / Catalog`).
-- Modal case study **tidak memiliki tab `Interactive Demo` dan tidak merender `<iframe>`**; fokus pada `Ringkasan Proyek`, `Tech Stack`, `The Challenge`, dan `The Solution`.
+- Modal case study menampilkan preview gambar yang sama di bagian atas, dilanjutkan `Ringkasan Proyek`, `Tech Stack`, `The Challenge`, dan `The Solution`.
 - Modal menampilkan tombol aksi `Lihat Repository di GitHub ↗` (selalu ada) dan `Buka Aplikasi Live ↗` (hanya jika `liveUrl` tersedia).
 - Modal dapat ditutup via tombol close, backdrop, dan tombol `Esc`; fokus tidak bocor.
 
 ### F4. 02 · Tech Stack & Expertise
-Pengguna dapat melihat teknologi dan area keahlian secara ringkas.
+Pengguna dapat melihat teknologi dan area keahlian secara ringkas dalam 2 layer bertingkat (atas–bawah).
 Selesai jika:
-- Menampilkan deretan ikon teknologi + filter/tab teknologi (interaktif, state aktif jelas).
-- Menampilkan daftar keahlian bernomor `01–04` bergaya baris horizontal tipis dengan judul italic serif dan deskripsi singkat.
+- **Layer Atas — Seamless Infinite Tech Stack Ticker**: heading `02 — TECH STACK · Alat yang saya pakai.`, diikuti marquee horizontal tanpa putus berisi ikon SVG + label untuk C, C++, Python, Kotlin, Android, JavaScript, TypeScript, Next.js, Tailwind CSS, QEMU, Pygame, Git; duplikasi array 2x dengan animasi linear `translateX(0) -> translateX(-50%)`, fade di sisi kiri/kanan via `mask-image`, pause-on-hover, dan hormati `prefers-reduced-motion`.
+- **Layer Bawah — Expertise Accordion (01–04)**: daftar keahlian bernomor `01–04` lebar penuh dengan judul italic serif dan deskripsi Inter yang terbuka/tutup halus; garis aksen biru halus (`#38BDF8`) di bawah tiap baris meluncur kiri→kanan (`scaleX(0 -> 1)`) saat hover/fokus sebelum diklik dan tetap menyala penuh saat aktif.
 - Konten mudah dipindai dan konsisten dengan design token.
 
 ### F5. 03 · Education, Credentials & Milestones
@@ -70,8 +73,8 @@ Selesai jika:
 
 ## 5. Batasan Scope (In-Scope)
 - Next.js App Router fullstack (API di Next.js hanya bila dibutuhkan; default konten statis/hardcoded).
-- Data proyek/konten utama hardcoded di file TS lokal.
-- Tidak ada simulasi demo HTML lokal atau iframe; proyek non-web (C/QEMU, Python/Pygame, C++, Java GUI) cukup diwakili studi kasus dan repositori GitHub.
+- Data proyek/konten utama hardcoded di file TS lokal; aset thumbnail lokal di `public/thumbnails/`.
+- Tidak ada simulasi demo HTML lokal; proyek non-web (C/QEMU, Python/Pygame, C++, Kotlin/Android Native) cukup diwakili thumbnail, studi kasus, dan repositori GitHub.
 - Responsif mobile + desktop.
 - Deploy target Vercel.
 - Akses publik tanpa autentikasi.
@@ -84,7 +87,7 @@ Selesai jika:
 - Fitur dekoratif berat yang mengganggu performa/keterbacaan.
 
 ## 7. Model Data Konsep
-- `Project`: id, title, description, techStack[], `liveUrl?: string` (opsional, URL HTTP/HTTPS situs live untuk proyek web yang benar-benar bisa diakses online), sourceRepoUrl, thumbnailPath|null, statusBadge?, technicalHighlight, challenge, solution, category (mapping ke filter studi kasus).
+- `Project`: id, title, description, techStack[], `liveUrl?: string` (opsional, URL HTTP/HTTPS situs live untuk proyek web yang benar-benar bisa diakses online), sourceRepoUrl, `thumbnailUrl: string` (path lokal ke gambar di `/public`), `isMobileScreenshot?: boolean` (penanda screenshot HP 9:16), statusBadge?, technicalHighlight, challenge, solution, category (mapping ke filter studi kasus).
 - `Credential`: title, issuer, date, url (tautan verifikasi).
 - `Milestone`: id, title, description?, date/label.
 - `ExpertiseItem`: number (`01`-`04`), title, description.

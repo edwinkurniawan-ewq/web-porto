@@ -12,7 +12,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
     <article className="flex flex-col justify-between rounded-base border border-neutral-200 bg-background p-5 transition-colors hover:border-neutral-300 md:p-6 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700">
       <div className="space-y-4">
         <ProjectThumbnail
-          src={project.thumbnailPath}
+          src={project.thumbnailUrl}
           alt={`Pratinjau antarmuka ${project.title}`}
           title={project.title}
         />

@@ -35,7 +35,7 @@ export const safeRepoUrlSchema = z
 export const projectCategorySchema = z.enum([
   "Systems & OS",
   "AI & Game Dev",
-  "Web & Full-Stack",
+  "Mobile & Web",
 ]);
 
 export const projectSchema = z.object({
@@ -46,7 +46,8 @@ export const projectSchema = z.object({
   liveUrl: safeLiveUrlSchema.optional(),
   sourceRepoUrl: safeRepoUrlSchema,
   statusBadge: z.string().trim().min(1).max(60).optional(),
-  thumbnailPath: z.string().trim().min(1).nullable(),
+  thumbnailUrl: z.string().trim().min(1),
+  isMobileScreenshot: z.boolean().optional(),
   technicalHighlight: z.string().trim().min(1).max(800),
   category: projectCategorySchema,
   challenge: z.string().trim().min(1).max(1200),

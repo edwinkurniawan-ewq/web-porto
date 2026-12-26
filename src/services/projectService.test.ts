@@ -5,16 +5,16 @@ import { getProjectDetail, listProjects } from "@/services/projectService";
 describe("projectService", () => {
   it("lists all projects and filters by tech stack and search query", () => {
     const all = listProjects();
-    expect(all.total).toBe(6);
+    expect(all.total).toBe(4);
     expect(all.techStacks).toContain("C++");
 
     const filteredByTech = listProjects({ tech: "python" });
     expect(filteredByTech.projects.length).toBe(1);
     expect(filteredByTech.projects[0].title).toBe("Tsaritsa: Searching for Gnosis");
 
-    const filteredByQuery = listProjects({ q: "e-payroll" });
+    const filteredByQuery = listProjects({ q: "kopi" });
     expect(filteredByQuery.projects.length).toBe(1);
-    expect(filteredByQuery.projects[0].title).toBe("Sistem Karyawan PT AIYAIYA");
+    expect(filteredByQuery.projects[0].title).toBe("Kopi Nusantara");
   });
 
   it("rejects overly long query filters with ValidationError", () => {
@@ -30,7 +30,7 @@ describe("projectService", () => {
     expect(detail.project.liveUrl).toBeUndefined();
     expect(detail.adjacentProjects.previous).not.toBeNull();
     expect(detail.adjacentProjects.next).not.toBeNull();
-    expect(detail.otherProjects.length).toBe(5);
+    expect(detail.otherProjects.length).toBe(3);
   });
 
   it("throws ValidationError on non-UUID ID and NotFoundError on unknown UUID", () => {

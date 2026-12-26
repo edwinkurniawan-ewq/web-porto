@@ -32,20 +32,24 @@ const NAV_ITEMS: { id: SectionId; label: string }[] = [
   { id: "milestones", label: "Milestones" },
 ];
 
-const CATEGORIES: Array<"All" | ProjectCategory> = ["All", "Systems & OS", "AI & Game Dev", "Web & Full-Stack"];
+const CATEGORIES: Array<"All" | ProjectCategory> = ["All", "Systems & OS", "AI & Game Dev", "Mobile & Web"];
 
-const TECH_ITEMS = [
-  { name: "C", group: "Systems" },
-  { name: "C++", group: "Systems" },
-  { name: "Python", group: "Scripting" },
-  { name: "JavaScript", group: "Web" },
-  { name: "TypeScript", group: "Web" },
-  { name: "Next.js", group: "Web" },
-  { name: "Tailwind CSS", group: "Web" },
-  { name: "QEMU", group: "Tools" },
-  { name: "Pygame", group: "Tools" },
-  { name: "Git", group: "Tools" },
-];
+const TECH_STACK = [
+  "C",
+  "C++",
+  "Python",
+  "Kotlin",
+  "Android",
+  "JavaScript",
+  "TypeScript",
+  "Next.js",
+  "Tailwind CSS",
+  "QEMU",
+  "Pygame",
+  "Git",
+] as const;
+
+type TechName = (typeof TECH_STACK)[number];
 
 const EXPERTISE = [
   {
@@ -73,6 +77,8 @@ const EXPERTISE = [
       "Mengubah proyek kuliah dan eksperimen menjadi artefak yang bisa dicoba, dibaca, dan dievaluasi. Proses belajar yang transparan, bukan cuma hasil akhir.",
   },
 ];
+
+type ExpertiseItem = (typeof EXPERTISE)[number];
 
 /** Isi dengan nomor WhatsApp aktif (format internasional tanpa tanda +, mis. 6281234567890). */
 const WHATSAPP_NUMBER = "6285754562100";
@@ -179,6 +185,152 @@ function CloseIcon() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
       <path d="M6 6l12 12M18 6 6 18" />
     </svg>
+  );
+}
+
+/* ---------------------------- Tech stack SVG logos -------------------------- */
+function TechLogo({ name }: { name: TechName }) {
+  const svg = {
+    width: 20,
+    height: 20,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.5,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true as const,
+  };
+
+  switch (name) {
+    case "C":
+      return (
+        <svg {...svg}>
+          <path d="M17.6 7.2a6.5 6.5 0 1 0 0 9.6" />
+        </svg>
+      );
+    case "C++":
+      return (
+        <svg {...svg}>
+          <path d="M13.8 7.2a6.5 6.5 0 1 0 0 9.6" />
+          <path d="M17 9.8v4.4M14.8 12h4.4M21.5 9.8v4.4M19.3 12h4.4" />
+        </svg>
+      );
+    case "Python":
+      return (
+        <svg {...svg}>
+          <path d="M11.8 3.8H8.2a3 3 0 0 0-3 3v2.9a2.3 2.3 0 0 0 2.3 2.3h4.4a1.5 1.5 0 0 1 1.5 1.5v1.2a3 3 0 0 1-3 3H6.3" />
+          <path d="M12.2 20.2h3.6a3 3 0 0 0 3-3v-2.9a2.3 2.3 0 0 0-2.3-2.3h-4.4a1.5 1.5 0 0 1-1.5-1.5V9.1a3 3 0 0 1 3-3h3.8" />
+          <circle cx="9" cy="7.1" r="0.75" fill="currentColor" stroke="none" />
+          <circle cx="15" cy="16.9" r="0.75" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "JavaScript":
+      return (
+        <svg {...svg}>
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <text x="12" y="15.6" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono), monospace" fill="currentColor" stroke="none">
+            JS
+          </text>
+        </svg>
+      );
+    case "TypeScript":
+      return (
+        <svg {...svg}>
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <text x="12" y="15.6" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono), monospace" fill="currentColor" stroke="none">
+            TS
+          </text>
+        </svg>
+      );
+    case "Kotlin":
+      return (
+        <svg {...svg}>
+          <path d="M3.5 3.5h9L3.5 12.5v8h9l8-8V3.5h-9" />
+          <path d="M3.5 3.5 20.5 20.5" />
+        </svg>
+      );
+    case "Android":
+      return (
+        <svg {...svg}>
+          <path d="M5 14v-4a7 7 0 0 1 14 0v4" />
+          <path d="M4.5 14h15a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-3A1.5 1.5 0 0 1 4.5 14Z" />
+          <path d="M7 5.5 5.8 3.5M17 5.5l1.2-2" />
+          <circle cx="9" cy="17" r="0.6" fill="currentColor" stroke="none" />
+          <circle cx="15" cy="17" r="0.6" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "Next.js":
+      return (
+        <svg {...svg}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8.6 16.4V7.6l7.4 9.4M15.4 7.6v5.2" />
+        </svg>
+      );
+    case "Tailwind CSS":
+      return (
+        <svg {...svg}>
+          <path d="M3.5 10.5c1-3.2 3-4.8 6-4.8 4.5 0 4.5 3.6 7 3.6 1.3 0 2.4-.6 3.2-1.8-1 3.2-3 4.8-6 4.8-4.5 0-4.5-3.6-7-3.6-1.3 0-2.4.6-3.2 1.8Z" />
+          <path d="M3.5 16.5c1-3.2 3-4.8 6-4.8 4.5 0 4.5 3.6 7 3.6 1.3 0 2.4-.6 3.2-1.8-1 3.2-3 4.8-6 4.8-4.5 0-4.5-3.6-7-3.6-1.3 0-2.4.6-3.2 1.8Z" />
+        </svg>
+      );
+    case "QEMU":
+      return (
+        <svg {...svg}>
+          <circle cx="10.5" cy="10.5" r="6" />
+          <path d="m15 15 5 5" />
+          <path d="M10.5 3.2v1.8M10.5 16v1.8M3.2 10.5H5M16 10.5h1.8" />
+        </svg>
+      );
+    case "Pygame":
+      return (
+        <svg {...svg}>
+          <rect x="2.5" y="7" width="19" height="10" rx="4" />
+          <path d="M7 10v4M5 12h4M15.5 11h.01M18 13.5h.01" strokeWidth="2" />
+        </svg>
+      );
+    case "Git":
+      return (
+        <svg {...svg}>
+          <circle cx="6.5" cy="17.5" r="2" />
+          <circle cx="6.5" cy="6.5" r="2" />
+          <circle cx="17.5" cy="12" r="2" />
+          <path d="M6.5 8.5v7M8.2 7.4l7.6 3.6M8.2 16.6l7.6-3.6" />
+        </svg>
+      );
+  }
+}
+
+/* ------------------------- Infinite tech stack ticker ----------------------- */
+function TechStackTicker() {
+  const items = [...TECH_STACK, ...TECH_STACK];
+  return (
+    <div className="border-y border-border py-4 sm:py-5">
+      <div className="tech-marquee-viewport group overflow-hidden">
+        <div className="tech-marquee-track flex w-max items-center">
+          {items.map((name, index) => {
+            const duplicate = index >= TECH_STACK.length;
+            return (
+              <div
+                key={`${name}-${index}`}
+                aria-hidden={duplicate || undefined}
+                className={`flex shrink-0 items-center gap-3 pr-8 sm:pr-10 ${
+                  duplicate ? "tech-marquee-duplicate" : ""
+                }`}
+              >
+                <span className="text-fg-muted transition-colors duration-200 group-hover:text-fg">
+                  <TechLogo name={name} />
+                </span>
+                <span className="whitespace-nowrap font-mono text-[12px] tracking-[0.08em] text-fg transition-opacity duration-200 group-hover:opacity-80">
+                  {name}
+                </span>
+                <span className="ml-2 h-1 w-1 rounded-full bg-border-strong" aria-hidden="true" />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -460,6 +612,36 @@ function GraphitePortrait() {
   );
 }
 
+/* -------------------------- Project thumbnail frame ------------------------ */
+function ProjectThumbnailFrame({ project }: { project: Project }) {
+  const alt = project.isMobileScreenshot
+    ? `Pratinjau tampilan mobile ${project.title}`
+    : `Pratinjau antarmuka ${project.title}`;
+
+  return (
+    <div className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden border-b border-border bg-bg-muted">
+      {project.isMobileScreenshot ? (
+        <>
+          <div className="mobile-preview-backdrop pointer-events-none absolute inset-0" aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- Thumbnail statis lokal di /public/thumbnails */}
+          <img
+            src={project.thumbnailUrl}
+            alt={alt}
+            className="relative z-10 aspect-[9/16] h-[88%] w-auto rounded-md border border-border object-cover shadow-md transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+        </>
+      ) : (
+        /* eslint-disable-next-line @next/next/no-img-element -- Thumbnail statis lokal di /public/thumbnails */
+        <img
+          src={project.thumbnailUrl}
+          alt={alt}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      )}
+    </div>
+  );
+}
+
 /* ----------------------------- Bento project card -------------------------- */
 function ProjectBentoCard({
   project,
@@ -501,77 +683,154 @@ function ProjectBentoCard({
       onPointerMove={handleMove}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      className="group relative flex h-full min-h-[280px] flex-col justify-between overflow-hidden rounded-[16px] border border-border bg-bg-elevated p-5 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-border-strong sm:p-6"
+      className="group relative flex h-full min-h-[280px] flex-col justify-between overflow-hidden rounded-[16px] border border-border bg-bg-elevated transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-border-strong"
     >
       <motion.div
         className="pointer-events-none absolute inset-0"
         style={reduced ? undefined : { background: spotlight, opacity: hovered ? 1 : 0 }}
         aria-hidden="true"
       />
-      <div className="relative z-10">
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-[10px] tracking-[0.14em] text-fg-subtle">{String(index + 1).padStart(2, "0")}</span>
-            <span className="rounded-[9999px] border border-border px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] uppercase text-fg-muted">
-              {project.category}
-            </span>
-            {project.statusBadge ? (
-              <span className="rounded-[9999px] border border-border-strong bg-bg/80 px-2.5 py-1 font-mono text-[9px] tracking-[0.08em] text-fg">
-                {project.statusBadge}
+      <ProjectThumbnailFrame project={project} />
+
+      <div className="relative z-10 flex flex-1 flex-col justify-between p-5 sm:p-6">
+        <div>
+          <div className="mb-5 flex items-start justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono text-[10px] tracking-[0.14em] text-fg-subtle">{String(index + 1).padStart(2, "0")}</span>
+              <span className="rounded-[9999px] border border-border px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] uppercase text-fg-muted">
+                {project.category}
               </span>
-            ) : null}
-          </div>
-          <span className="hidden font-mono text-[9px] tracking-[0.08em] text-fg-subtle sm:inline">
-            {project.techStack.slice(0, 2).join(" · ")}
-          </span>
-        </div>
-
-        <h3 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[32px]">{project.title}</h3>
-        <p className="mt-3 max-w-[48ch] text-sm leading-7 text-fg-muted">{project.description}</p>
-
-        <div className="mt-5 flex flex-wrap gap-2">
-          {project.techStack.map((t) => (
-            <span key={t} className="border border-border bg-bg/80 px-2 py-1 font-mono text-[9px] tracking-[0.06em] text-fg-muted">
-              {t}
+              {project.statusBadge ? (
+                <span className="rounded-[9999px] border border-border-strong bg-bg/80 px-2.5 py-1 font-mono text-[9px] tracking-[0.08em] text-fg">
+                  {project.statusBadge}
+                </span>
+              ) : null}
+            </div>
+            <span className="hidden font-mono text-[9px] tracking-[0.08em] text-fg-subtle sm:inline">
+              {project.techStack.slice(0, 2).join(" · ")}
             </span>
-          ))}
-        </div>
-      </div>
+          </div>
 
-      <div className="relative z-10 mt-8 flex flex-wrap items-center gap-2 border-t border-border pt-5">
-        <a
-          href={project.sourceRepoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
-          aria-label={`Lihat di GitHub: ${project.title}`}
-        >
-          <GitHubIcon size={13} />
-          <span>Lihat di GitHub</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <button
-          ref={buttonRef}
-          onClick={() => onOpen(project)}
-          className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors duration-200 hover:border-border-strong hover:text-fg"
-          aria-label={`Buka case study ${project.title}`}
-        >
-          <span>Studi Kasus</span>
-        </button>
-        {project.liveUrl ? (
+          <h3 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[32px]">{project.title}</h3>
+          <p className="mt-3 max-w-[48ch] text-sm leading-7 text-fg-muted">{project.description}</p>
+
+          <div className="mt-5 flex flex-wrap gap-2">
+            {project.techStack.map((t) => (
+              <span key={t} className="border border-border bg-bg/80 px-2 py-1 font-mono text-[9px] tracking-[0.06em] text-fg-muted">
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-8 flex flex-wrap items-center gap-2 border-t border-border pt-5">
           <a
-            href={project.liveUrl}
+            href={project.sourceRepoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
-            aria-label={`Buka situs ${project.title}`}
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
+            aria-label={`Lihat di GitHub: ${project.title}`}
           >
-            <span>Buka Situs</span>
+            <GitHubIcon size={13} />
+            <span>Lihat di GitHub</span>
             <span aria-hidden="true">↗</span>
           </a>
-        ) : null}
+          <button
+            ref={buttonRef}
+            onClick={() => onOpen(project)}
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors duration-200 hover:border-border-strong hover:text-fg"
+            aria-label={`Buka case study ${project.title}`}
+          >
+            <span>Studi Kasus</span>
+          </button>
+          {project.liveUrl ? (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[9999px] border border-border px-4 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+              aria-label={`Buka situs ${project.title}`}
+            >
+              <span>Buka Situs</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ) : null}
+        </div>
       </div>
     </motion.article>
+  );
+}
+
+/* --------------------------- Expertise accordion row ----------------------- */
+function ExpertiseRow({
+  item,
+  open,
+  onToggle,
+}: {
+  item: ExpertiseItem;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const reduced = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const contentId = `expertise-panel-${item.num}`;
+  const lineActive = open || hovered || focused;
+
+  return (
+    <div className="relative border-b border-border">
+      <button
+        onClick={onToggle}
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        aria-expanded={open}
+        aria-controls={contentId}
+        className="group relative grid w-full grid-cols-[52px_1fr_auto] items-start gap-4 py-5 text-left transition-colors duration-200 hover:bg-bg-muted/30 sm:grid-cols-[64px_1fr_auto] sm:gap-6 sm:py-6"
+      >
+        <span className="font-mono text-[11px] tracking-[0.12em] text-fg-subtle">{item.num}</span>
+        <h4 className="font-display text-[24px] italic leading-[1.15] tracking-[-0.01em] text-fg transition-colors group-hover:text-fg sm:text-[28px]">
+          {item.title}
+        </h4>
+        <motion.span
+          aria-hidden="true"
+          className="mt-1 flex h-7 w-7 items-center justify-center rounded-full border border-border text-fg-muted"
+          animate={{ rotate: open ? 45 : 0 }}
+          transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 22 }}
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </motion.span>
+      </button>
+
+      <motion.span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -bottom-px z-10 h-px origin-left bg-accent-blue"
+        initial={false}
+        animate={{ scaleX: lineActive ? 1 : 0 }}
+        transition={reduced ? { duration: 0 } : { duration: 0.45, ease: EASE_EDITORIAL }}
+      />
+
+      <AnimatePresence initial={false}>
+        {open ? (
+          <motion.div
+            id={contentId}
+            key="content"
+            initial={reduced ? { opacity: 1 } : { height: 0, opacity: 0 }}
+            animate={reduced ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+            exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+            transition={reduced ? { duration: 0 } : { duration: 0.38, ease: EASE_EDITORIAL }}
+            className="overflow-hidden"
+          >
+            <p className="pb-6 pl-[68px] pr-10 text-sm leading-7 text-fg-muted sm:pl-[88px] sm:pr-14">
+              {item.description}
+            </p>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -619,7 +878,6 @@ export function PortfolioPage() {
   const [theme, setTheme] = useState<Theme>("dark");
   const [activeSection, setActiveSection] = useState<SectionId>("home");
   const [activeCategory, setActiveCategory] = useState<"All" | ProjectCategory>("All");
-  const [activeTech, setActiveTech] = useState<string>("All");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [openExpertise, setOpenExpertise] = useState<string>("01");
@@ -899,7 +1157,7 @@ export function PortfolioPage() {
         ref={(el) => {
           sectionRefs.current.home = el;
         }}
-        className="relative flex min-h-[100svh] items-end overflow-hidden border-b border-border pt-28 sm:pt-32"
+        className="relative flex min-h-[100svh] scroll-mt-28 items-end overflow-hidden border-b border-border pt-28 sm:pt-32"
       >
         <AsciiBackdrop />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_30%,transparent_0%,var(--color-bg)_100%)]" aria-hidden="true" />
@@ -998,7 +1256,7 @@ export function PortfolioPage() {
                 <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
                   <span className="text-fg">01</span>
                   <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
-                  <span>Featured Studies</span>
+                  <span>Work</span>
                 </p>
               </Reveal>
               <Reveal delay={0.06}>
@@ -1008,7 +1266,7 @@ export function PortfolioPage() {
               </Reveal>
               <Reveal delay={0.12}>
                 <p className="mt-4 max-w-[620px] text-sm leading-7 text-fg-muted sm:text-[15px]">
-                  6 proyek asli: buka repositori GitHub atau baca studi kasusnya langsung dari kartu.
+                  Kumpulan studi kasus dan eksplorasi teknis dari sistem operasi, struktur data, hingga aplikasi mobile.
                 </p>
               </Reveal>
             </div>
@@ -1075,131 +1333,68 @@ export function PortfolioPage() {
         className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24"
       >
         <div className="mx-auto max-w-[1200px]">
-          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[.9fr_1.1fr] lg:gap-16">
-            <div>
-              <Reveal>
-                <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
-                  <span className="text-fg">02</span>
-                  <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
-                  <span>Tech Stack</span>
-                </p>
-              </Reveal>
-              <Reveal delay={0.06}>
-                <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
-                  Alat yang saya <span className="italic text-fg-muted">pakai.</span>
-                </h2>
-              </Reveal>
-              <Reveal delay={0.12}>
-                <p className="mt-4 max-w-[440px] text-sm leading-7 text-fg-muted">
-                  Dipilih karena kebutuhan proyek: dari low-level systems sampai antarmuka web yang rapi.
-                </p>
-              </Reveal>
+          {/* Layer 1 — Seamless infinite tech stack ticker */}
+          <div>
+            <Reveal>
+              <p className="meta-label mb-4 text-fg-muted">
+                <span className="text-fg">02</span>
+                <span aria-hidden="true"> — </span>
+                <span>TECH STACK</span>
+                <span aria-hidden="true"> · </span>
+                <span>Alat yang saya pakai.</span>
+              </p>
+            </Reveal>
+            <Reveal delay={0.06}>
+              <h2 className="font-display text-[34px] leading-[1.05] tracking-[-0.02em] text-fg sm:text-[48px]">
+                Alat yang saya <span className="italic text-fg-muted">pakai.</span>
+              </h2>
+            </Reveal>
+            <Reveal delay={0.12}>
+              <p className="mt-4 max-w-[620px] text-sm leading-7 text-fg-muted">
+                Dipilih karena kebutuhan proyek: dari low-level systems sampai antarmuka web yang rapi.
+              </p>
+            </Reveal>
 
-              <Reveal delay={0.16} y={12}>
-                <div className="mt-8 flex flex-wrap gap-2" aria-label="Filter teknologi">
-                  {["All", "Systems", "Scripting", "Web", "Tools"].map((group) => {
-                    const active = activeTech === group;
-                    return (
-                      <button
-                        key={group}
-                        onClick={() => setActiveTech(group)}
-                        aria-pressed={active}
-                        className={`rounded-[9999px] border px-3.5 py-2 font-mono text-[10px] tracking-[0.1em] uppercase transition-colors ${
-                          active
-                            ? "border-accent bg-accent text-accent-fg"
-                            : "border-border text-fg-muted hover:border-border-strong hover:text-fg"
-                        }`}
-                      >
-                        {group}
-                      </button>
-                    );
-                  })}
-                </div>
-              </Reveal>
-
-              <Stagger className="mt-8 flex flex-wrap gap-2" stagger={0.035} delay={0.05}>
-                {TECH_ITEMS.filter((t) => activeTech === "All" || t.group === activeTech).map((t) => (
-                  <StaggerItem key={t.name}>
-                    <span className="inline-flex items-center gap-2 rounded-[9999px] border border-border bg-bg-elevated px-4 py-2.5 font-mono text-[11px] tracking-[0.02em] text-fg">
-                      <span className="h-1 w-1 rounded-full bg-fg-muted" aria-hidden="true" />
-                      {t.name}
-                    </span>
-                  </StaggerItem>
-                ))}
-              </Stagger>
-
-              <Reveal delay={0.1} y={8}>
-                <p className="mt-8 font-mono text-[10px] tracking-[0.06em] text-fg-subtle">
-                  {activeTech === "All" ? "Menampilkan semua stack." : `Filter: ${activeTech}.`} Klik filter untuk menyorot kelompok.
-                </p>
-              </Reveal>
-            </div>
-
-            <div
-              id="expertise"
-              ref={(el) => {
-                sectionRefs.current.expertise = el;
-              }}
-              className="scroll-mt-28"
-            >
-              <Reveal>
-                <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
-                  <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
-                  <span>Expertise</span>
-                </p>
-              </Reveal>
-
-              <div className="border-t border-border">
-                {EXPERTISE.map((item, i) => {
-                  const open = openExpertise === item.num;
-                  const contentId = `expertise-panel-${item.num}`;
-                  return (
-                    <Reveal key={item.num} delay={i * 0.06} y={14}>
-                      <div className="border-b border-border">
-                        <button
-                          onClick={() => setOpenExpertise((prev) => (prev === item.num ? "" : item.num))}
-                          aria-expanded={open}
-                          aria-controls={contentId}
-                          className="group grid w-full grid-cols-[52px_1fr_auto] items-start gap-4 py-5 text-left transition-colors duration-200 hover:bg-bg-muted/30 sm:grid-cols-[64px_1fr_auto] sm:gap-6 sm:py-6"
-                        >
-                          <span className="font-mono text-[11px] tracking-[0.12em] text-fg-subtle">{item.num}</span>
-                          <h3 className="font-display text-[24px] italic leading-[1.15] tracking-[-0.01em] text-fg transition-colors group-hover:text-fg sm:text-[28px]">
-                            {item.title}
-                          </h3>
-                          <motion.span
-                            aria-hidden="true"
-                            className="mt-1 flex h-7 w-7 items-center justify-center rounded-full border border-border text-fg-muted"
-                            animate={{ rotate: open ? 45 : 0 }}
-                            transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 22 }}
-                          >
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                              <path d="M12 5v14M5 12h14" />
-                            </svg>
-                          </motion.span>
-                        </button>
-
-                        <AnimatePresence initial={false}>
-                          {open ? (
-                            <motion.div
-                              id={contentId}
-                              key="content"
-                              initial={reducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
-                              animate={reducedMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }}
-                              exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                              transition={reducedMotion ? { duration: 0 } : { duration: 0.38, ease: EASE_EDITORIAL }}
-                              className="overflow-hidden"
-                            >
-                              <p className="pb-6 pl-[68px] pr-10 text-sm leading-7 text-fg-muted sm:pl-[88px] sm:pr-14">
-                                {item.description}
-                              </p>
-                            </motion.div>
-                          ) : null}
-                        </AnimatePresence>
-                      </div>
-                    </Reveal>
-                  );
-                })}
+            <Reveal delay={0.16} y={12}>
+              <div className="mt-8" aria-label="Tech stack: alat yang saya pakai">
+                <TechStackTicker />
               </div>
+            </Reveal>
+          </div>
+
+          {/* Layer 2 — Expertise accordion (01–04) */}
+          <div
+            id="expertise"
+            ref={(el) => {
+              sectionRefs.current.expertise = el;
+            }}
+            className="scroll-mt-28 pt-12 sm:pt-16"
+          >
+            <Reveal>
+              <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="meta-label mb-4 flex items-center gap-3 text-fg-muted">
+                    <span className="h-px w-6 bg-border-strong" aria-hidden="true" />
+                    <span>Expertise</span>
+                  </p>
+                  <h3 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[36px]">
+                    Cara saya <span className="italic text-fg-muted">bekerja.</span>
+                  </h3>
+                </div>
+                <p className="meta-label text-fg-subtle">01 — 04</p>
+              </div>
+            </Reveal>
+
+            <div className="border-t border-border">
+              {EXPERTISE.map((item, i) => (
+                <Reveal key={item.num} delay={i * 0.06} y={14}>
+                  <ExpertiseRow
+                    item={item}
+                    open={openExpertise === item.num}
+                    onToggle={() => setOpenExpertise((prev) => (prev === item.num ? "" : item.num))}
+                  />
+                </Reveal>
+              ))}
             </div>
           </div>
         </div>
@@ -1567,12 +1762,14 @@ export function PortfolioPage() {
               transition={{ duration: reducedMotion ? 0 : 0.35, ease: EASE_EDITORIAL }}
             />
             <motion.div
-              className="relative z-10 flex max-h-[calc(100svh-1.5rem)] w-full max-w-[1180px] flex-col overflow-hidden rounded-[16px] border border-border bg-bg-elevated shadow-[0_24px_80px_rgba(0,0,0,0.35)]"
+              className="group relative z-10 flex max-h-[calc(100svh-1.5rem)] w-full max-w-[1180px] flex-col overflow-hidden rounded-[16px] border border-border bg-bg-elevated shadow-[0_24px_80px_rgba(0,0,0,0.35)]"
               initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 24, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.985 }}
               transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 28, mass: 0.9 }}
             >
+              <ProjectThumbnailFrame project={selectedProject} />
+
               <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-6">
                 <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.12em] text-fg-subtle">
