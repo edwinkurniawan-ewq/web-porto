@@ -46,7 +46,9 @@ Portofolio web interaktif bergaya *editorial minimalism* yang dibangun dengan **
 
 atau juga bisa diakses menggunakan tautan "https://edwin-porto.vercel.app/"
 
-📁 Struktur Proyek
+## 📁 Struktur Proyek
+
+
 ├── docs/                  # Spesifikasi desain, PRD, dan catatan arsitektur
 ├── public/
 │   ├── certificates/      # Aset gambar 11 sertifikat Dicoding (.png)
