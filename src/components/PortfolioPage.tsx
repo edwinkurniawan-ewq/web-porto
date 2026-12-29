@@ -93,68 +93,81 @@ const CERTIFICATIONS = [
     issuer: "Dicoding Indonesia",
     date: "01 September 2026",
     url: "https://www.dicoding.com/certificates/L4PQW4WGQPO1",
+    imageUrl: "/certificates/aws-cloud.png",
   },
   {
     title: "Spec-Driven Development dengan Kiro",
     issuer: "Dicoding Indonesia",
     date: "21 Agustus 2026",
     url: "https://www.dicoding.com/certificates/JMZVLMVVOXN9",
+    imageUrl: "/certificates/kiro-sdd.png",
   },
   {
     title: "Memulai Pemrograman Dengan Java",
     issuer: "Dicoding Indonesia",
     date: "30 Juni 2026",
     url: "https://www.dicoding.com/certificates/NVP7N2QLRZR0",
+    imageUrl: "/certificates/java.png",
   },
   {
     title: "Memulai Pemrograman dengan Kotlin",
     issuer: "Dicoding Indonesia",
     date: "27 Juni 2026",
     url: "https://www.dicoding.com/certificates/GRX5W881RZ0M",
+    imageUrl: "/certificates/kotlin.png",
   },
   {
     title: "Belajar Membuat Aplikasi Android untuk Pemula",
     issuer: "Dicoding Indonesia",
     date: "27 Juni 2026",
     url: "https://www.dicoding.com/certificates/72ZDJN6KJZYW",
+    imageUrl: "/certificates/android-pemula.png",
   },
   {
     title: "Belajar Machine Learning untuk Pemula",
     issuer: "Dicoding Indonesia",
     date: "25 Juni 2026",
     url: "https://www.dicoding.com/certificates/81P2ORO6QZOY",
+    imageUrl: "/certificates/machine-learning.png",
   },
   {
     title: "Belajar Dasar Pengembangan Aplikasi Mobile",
     issuer: "Dicoding Indonesia",
     date: "22 Juni 2026",
     url: "https://www.dicoding.com/certificates/ERZRLO40NZYV",
+    imageUrl: "/certificates/mobile-dasar.png",
   },
   {
     title: "Memulai Pemrograman dengan Python",
     issuer: "Dicoding Indonesia",
     date: "26 Mei 2026",
     url: "https://www.dicoding.com/certificates/QLZ99ON72Z5D",
+    imageUrl: "/certificates/python.png",
   },
   {
     title: "Introduction to Financial Literacy",
     issuer: "Dicoding Indonesia",
     date: "27 April 2026",
     url: "https://www.dicoding.com/certificates/KEXLQ786WPG2",
+    imageUrl: "/certificates/financial-literacy.png",
   },
   {
     title: "Belajar Dasar AI",
     issuer: "Dicoding Indonesia",
     date: "22 April 2026",
     url: "https://www.dicoding.com/certificates/GRX5W4M7YZ0M",
+    imageUrl: "/certificates/ai-dasar.png",
   },
   {
     title: "Memulai Pemrograman Dengan C",
     issuer: "Dicoding Indonesia",
     date: "08 Juni 2024",
     url: "https://www.dicoding.com/certificates/RVZKRW67OPD5",
+    imageUrl: "/certificates/bahasa-c.png",
   },
 ];
+
+type Certificate = (typeof CERTIFICATIONS)[number];
 
 const MILESTONES = [
   { label: "2025", title: "Mulai Studi Informatika ITK", detail: "Angkatan 2025, Balikpapan." },
@@ -642,6 +655,95 @@ function ProjectThumbnailFrame({ project }: { project: Project }) {
   );
 }
 
+/* --------------------------- Certificate card / thumb ----------------------- */
+function CertificateThumb({
+  cert,
+  onOpen,
+}: {
+  cert: Certificate;
+  onOpen: (cert: Certificate) => void;
+}) {
+  const [broken, setBroken] = useState(false);
+
+  return (
+    <div className="group flex h-full flex-col overflow-hidden rounded-[16px] border border-border bg-bg-elevated transition-colors duration-200 hover:border-border-strong">
+      <button
+        type="button"
+        onClick={() => onOpen(cert)}
+        className="block w-full text-left"
+        aria-label={`Lihat sertifikat ${cert.title} ukuran penuh`}
+      >
+        <div className="relative aspect-[16/11] w-full overflow-hidden border-b border-border bg-bg-muted">
+          {!broken ? (
+            /* eslint-disable-next-line @next/next/no-img-element -- Preview sertifikat statis lokal di /public/certificates */
+            <img
+              src={cert.imageUrl}
+              alt={cert.title}
+              loading="lazy"
+              onError={() => setBroken(true)}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="absolute inset-0 flex h-full w-full flex-col justify-between bg-[linear-gradient(135deg,var(--color-bg-muted)_0%,var(--color-bg-elevated)_100%)] p-4">
+              <div className="flex items-start justify-between gap-3">
+                <span className="font-mono text-[9px] tracking-[0.16em] uppercase text-fg-subtle">Certificate</span>
+                <span className="font-mono text-[9px] tracking-[0.1em] text-fg-subtle">Dicoding</span>
+              </div>
+              <div className="border border-border/70 bg-bg/40 px-3 py-3 backdrop-blur-[1px]">
+                <p className="font-mono text-[8px] tracking-[0.14em] uppercase text-fg-subtle">Verified Credential</p>
+                <p className="mt-2 line-clamp-2 font-display text-[18px] leading-[1.15] tracking-[-0.01em] text-fg/85">
+                  {cert.title}
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-3 font-mono text-[8px] tracking-[0.1em] uppercase text-fg-subtle">
+                <span className="truncate">{cert.issuer}</span>
+                <span className="shrink-0">{cert.date}</span>
+              </div>
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/20 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
+        </div>
+      </button>
+
+      <div className="flex flex-1 flex-col justify-between p-5">
+        <button
+          type="button"
+          onClick={() => onOpen(cert)}
+          className="block w-full text-left"
+          aria-label={`Lihat penuh sertifikat ${cert.title}`}
+        >
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <span className="font-mono text-[10px] tracking-[0.12em] text-fg-subtle">CRED_{String(CERTIFICATIONS.indexOf(cert) + 1).padStart(2, "0")}</span>
+            <span className="font-mono text-[10px] tracking-[0.04em] text-fg-muted">{cert.date}</span>
+          </div>
+          <h3 className="font-sans text-[14px] font-medium leading-6 text-fg">{cert.title}</h3>
+          <p className="mt-2 font-mono text-[10px] tracking-[0.04em] text-fg-subtle">{cert.issuer}</p>
+        </button>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onOpen(cert)}
+            className="inline-flex h-9 items-center gap-2 rounded-[9999px] border border-border px-3.5 font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+            aria-label={`Lihat penuh sertifikat ${cert.title}`}
+          >
+            <span>Lihat Penuh</span>
+          </button>
+          <a
+            href={cert.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 self-start font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:text-fg"
+            aria-label={`Verifikasi sertifikat ${cert.title}`}
+          >
+            <span>Verifikasi</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ----------------------------- Bento project card -------------------------- */
 function ProjectBentoCard({
   project,
@@ -879,6 +981,7 @@ export function PortfolioPage() {
   const [activeSection, setActiveSection] = useState<SectionId>("home");
   const [activeCategory, setActiveCategory] = useState<"All" | ProjectCategory>("All");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [openExpertise, setOpenExpertise] = useState<string>("01");
   const [copiedNumber, setCopiedNumber] = useState(false);
@@ -893,6 +996,7 @@ export function PortfolioPage() {
   });
   const projectCardRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const closeModalRef = useRef<HTMLButtonElement>(null);
+  const closeCertRef = useRef<HTMLButtonElement>(null);
   const closeHelpRef = useRef<HTMLButtonElement>(null);
 
   const { scrollYProgress } = useScroll();
@@ -961,6 +1065,12 @@ export function PortfolioPage() {
 
   const closeProject = useCallback(() => setSelectedProject(null), []);
 
+  const openCertificate = useCallback((cert: Certificate) => {
+    setSelectedCertificate(cert);
+  }, []);
+
+  const closeCertificate = useCallback(() => setSelectedCertificate(null), []);
+
   useEffect(() => {
     if (!copiedNumber) return;
     const timer = window.setTimeout(() => setCopiedNumber(false), 2000);
@@ -988,12 +1098,27 @@ export function PortfolioPage() {
   }, [selectedProject]);
 
   useEffect(() => {
+    if (selectedCertificate) {
+      closeCertRef.current?.focus();
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  }, [selectedCertificate]);
+
+  useEffect(() => {
     if (showHelp) closeHelpRef.current?.focus();
   }, [showHelp]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (selectedCertificate) {
+          setSelectedCertificate(null);
+          return;
+        }
         if (selectedProject) {
           setSelectedProject(null);
           return;
@@ -1005,7 +1130,7 @@ export function PortfolioPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedProject, showHelp]);
+  }, [selectedProject, selectedCertificate, showHelp]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1027,7 +1152,7 @@ export function PortfolioPage() {
         return;
       }
 
-      if (!selectedProject && !showHelp && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      if (!selectedProject && !selectedCertificate && !showHelp && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
         const active = document.activeElement as HTMLElement | null;
         const cardIndex = projectCardRefs.current.findIndex((el) => el === active);
         if (cardIndex !== -1) {
@@ -1040,7 +1165,7 @@ export function PortfolioPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [filteredProjects.length, scrollToSection, selectedProject, showHelp]);
+  }, [filteredProjects.length, scrollToSection, selectedProject, selectedCertificate, showHelp]);
 
   const navPillClass = (id: SectionId) =>
     `relative rounded-[9999px] px-3 py-2 font-mono text-[10px] tracking-[0.12em] uppercase transition-colors duration-200 ${
@@ -1481,28 +1606,9 @@ export function PortfolioPage() {
           </Reveal>
 
           <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" stagger={0.04}>
-            {CERTIFICATIONS.map((cert, i) => (
+            {CERTIFICATIONS.map((cert) => (
               <StaggerItem key={cert.url} className="h-full">
-                <div className="flex h-full flex-col justify-between rounded-[16px] border border-border bg-bg-elevated p-5 transition-colors duration-200 hover:border-border-strong">
-                  <div>
-                    <div className="mb-4 flex items-start justify-between gap-3">
-                      <span className="font-mono text-[10px] tracking-[0.12em] text-fg-subtle">CRED_{String(i + 1).padStart(2, "0")}</span>
-                      <span className="font-mono text-[10px] tracking-[0.04em] text-fg-muted">{cert.date}</span>
-                    </div>
-                    <h3 className="font-sans text-[14px] font-medium leading-6 text-fg">{cert.title}</h3>
-                    <p className="mt-2 font-mono text-[10px] tracking-[0.04em] text-fg-subtle">{cert.issuer}</p>
-                  </div>
-                  <a
-                    href={cert.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 inline-flex items-center gap-1.5 self-start font-mono text-[10px] tracking-[0.1em] text-fg-muted transition-colors hover:text-fg"
-                    aria-label={`Verifikasi sertifikat ${cert.title}`}
-                  >
-                    <span>Verifikasi</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
+                <CertificateThumb cert={cert} onOpen={openCertificate} />
               </StaggerItem>
             ))}
           </Stagger>
@@ -1842,6 +1948,75 @@ export function PortfolioPage() {
                     </a>
                   ) : null}
                 </div>
+              </div>
+            </motion.div>
+          </div>
+        ) : null}
+      </AnimatePresence>
+
+      {/* ------------------------ CERTIFICATE LIGHTBOX --------------------------- */}
+      <AnimatePresence>
+        {selectedCertificate ? (
+          <div className="fixed inset-0 z-[95] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label={selectedCertificate.title}>
+            <motion.button
+              className="absolute inset-0 bg-bg/78 backdrop-blur-sm"
+              aria-label="Tutup lightbox sertifikat"
+              onClick={closeCertificate}
+              tabIndex={-1}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.25, ease: EASE_EDITORIAL }}
+            />
+            <motion.div
+              className="relative z-10 flex max-h-[calc(100vh-2rem)] w-full max-w-[1120px] flex-col overflow-hidden rounded-[16px] border border-border bg-bg-elevated shadow-[0_24px_80px_rgba(0,0,0,0.35)]"
+              initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985 }}
+              transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 28 }}
+            >
+              <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+                <div className="min-w-0">
+                  <p className="meta-label mb-2 text-fg-subtle">Certificate Viewer</p>
+                  <h3 className="font-display text-[24px] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[30px]">
+                    {selectedCertificate.title}
+                  </h3>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] tracking-[0.06em] text-fg-muted">
+                    <span>{selectedCertificate.issuer}</span>
+                    <span className="text-fg-subtle" aria-hidden="true">/</span>
+                    <span>{selectedCertificate.date}</span>
+                  </div>
+                </div>
+                <button
+                  ref={closeCertRef}
+                  onClick={closeCertificate}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-bg-elevated text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+                  aria-label="Tutup lightbox sertifikat"
+                >
+                  <CloseIcon />
+                </button>
+              </div>
+
+              <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-bg-muted/40 p-4 sm:p-6">
+                {/* eslint-disable-next-line @next/next/no-img-element -- Sertifikat statis lokal ditampilkan penuh di lightbox */}
+                <img
+                  src={selectedCertificate.imageUrl}
+                  alt={`Sertifikat ${selectedCertificate.title}`}
+                  className="max-h-[75vh] w-auto max-w-full rounded-lg object-contain shadow-2xl"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 sm:px-6">
+                <p className="font-mono text-[10px] tracking-[0.08em] text-fg-subtle">Esc / klik luar untuk menutup</p>
+                <a
+                  href={selectedCertificate.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-2 rounded-[9999px] bg-accent px-4 font-mono text-[10px] tracking-[0.12em] text-accent-fg transition-transform duration-200 hover:-translate-y-px"
+                >
+                  <span>Verifikasi Kredensial Dicoding</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
               </div>
             </motion.div>
           </div>

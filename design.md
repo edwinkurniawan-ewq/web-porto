@@ -131,7 +131,11 @@ Tata letak 2 layer bertingkat (atas–bawah), bukan 2 kolom:
 ### 03 · Education, Credentials & Milestones
 - Education/Role: `S1 Informatika ITK` (Angkatan 2025, NIM 11251082) & `Staf BUMH HMIF ITK Kabinet SOURCE`, lengkap dengan domisili Balikpapan.
 - Header section menyediakan tombol `Arsip PDF Drive ↗` ke arsip PDF sertifikat.
-- Grid kartu bersih untuk 11 sertifikat Dicoding terverifikasi: nomor kredensial, judul, penerbit, tanggal terbit, dan tautan `Verifikasi ↗` ke URL kredensial.
+- Grid kartu bersih untuk 11 sertifikat Dicoding terverifikasi (`CERTIFICATIONS` berisi `title, issuer, date, url, imageUrl`).
+- Setiap kartu menampilkan thumbnail preview sertifikat lokal di bagian atas: frame `aspect-[16/11] w-full overflow-hidden border-b border-border bg-bg-muted relative` dengan `<img src={cert.imageUrl} alt={cert.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />`.
+- Bila gambar gagal dimuat, kartu menampilkan fallback editorial monokrom (gradient + tipografi) agar layout tetap rapi.
+- Klik thumbnail atau tombol `Lihat Penuh` membuka **Certificate Viewer** (lightbox modal) yang menampilkan gambar sertifikat besar (`max-h-[75vh] w-auto object-contain rounded-lg shadow-2xl`), judul, penerbit, tanggal terbit, tombol `Verifikasi Kredensial Dicoding ↗` (external, `target="_blank"`), dan tombol tutup. Modal bisa ditutup via tombol close, klik backdrop, atau `Esc`; fokus ditangani saat modal aktif dan scroll body dikunci.
+- Tombol `Verifikasi ↗` tetap tersedia langsung di kartu; tombol `Arsip PDF Drive ↗` tetap ada di header section.
 - Events & Milestones: daftar/timeline penutup dengan efek partikel garis vertikal cahaya (halus, dekoratif, non-blocking, respect reduced motion).
 
 ### 04 · About Me & Kontak
