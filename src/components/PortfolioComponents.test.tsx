@@ -68,7 +68,8 @@ describe("Portfolio page (editorial bento)", () => {
     expect(screen.getByAltText("Pratinjau antarmuka The Programmer's Nightmare")).toHaveAttribute("src", "/thumbnails/programmers-nightmare.png");
     const mobileThumb = screen.getByAltText("Pratinjau tampilan mobile Kopi Nusantara");
     expect(mobileThumb).toHaveAttribute("src", "/thumbnails/kopi-nusantara.png");
-    expect(mobileThumb.className).toContain("aspect-[9/16]");
+    expect(mobileThumb.className).toContain("aspect-square");
+    expect(mobileThumb.className).toContain("object-top");
 
     const caseButtons = screen.getAllByRole("button", { name: /Buka case study/i });
     expect(caseButtons).toHaveLength(4);

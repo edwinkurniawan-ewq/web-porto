@@ -104,7 +104,7 @@ Aturan: heading utama boleh italic serif untuk aksen editorial; body tetap Inter
 - Grid 2x2 desktop (2 kolom), 1 kolom mobile dengan `items-stretch` dan `h-full` pada kartu agar 4 kartu tersusun rapi 2 baris penuh (desktop) dengan tinggi seragam per baris.
 - Frame thumbnail di bagian atas kartu: `aspect-[16/9] w-full overflow-hidden border-b border-border bg-bg-muted flex items-center justify-center relative`.
   - Desktop/landscape (`!isMobileScreenshot`): `<img>` memenuhi container (`h-full w-full object-cover`) dengan zoom halus `group-hover:scale-[1.03]`.
-  - Mobile (`isMobileScreenshot: true`, Kopi Nusantara): `<img>` tegak `aspect-[9/16] h-[88%] w-auto rounded-md border border-border object-cover shadow-md` di tengah container di atas latar grid/gradient halus (`.mobile-preview-backdrop`) agar screenshot HP tampil utuh tanpa terpotong.
+  - Mobile (`isMobileScreenshot: true`, Kopi Nusantara): bingkai persegi kompak `aspect-square h-44 w-44 sm:h-48 sm:w-48 overflow-hidden rounded-xl border border-border object-cover object-top shadow-xl` di tengah container di atas latar gelap beraksen hangat (`.mobile-preview-backdrop`), berlaku di kartu grid maupun modal Case Study.
 - Aksi di bagian bawah setiap kartu (langsung terlihat, tanpa membuka modal dulu):
   - `Lihat di GitHub ↗` — tombol utama, tautan eksternal ke `sourceRepoUrl` (selalu ada).
   - `Studi Kasus` — membuka modal detail proyek.
@@ -131,10 +131,10 @@ Tata letak 2 layer bertingkat (atas–bawah), bukan 2 kolom:
 ### 03 · Education, Credentials & Milestones
 - Education/Role: `S1 Informatika ITK` (Angkatan 2025, NIM 11251082) & `Staf BUMH HMIF ITK Kabinet SOURCE`, lengkap dengan domisili Balikpapan.
 - Header section menyediakan tombol `Arsip PDF Drive ↗` ke arsip PDF sertifikat.
-- Grid kartu bersih untuk 11 sertifikat Dicoding terverifikasi (`CERTIFICATIONS` berisi `title, issuer, date, url, imageUrl`).
+- Grid kartu bersih untuk 11 sertifikat Dicoding terverifikasi (`CERTIFICATIONS` berisi `title, issuer, date, url, imageUrl, summary, skills`).
 - Setiap kartu menampilkan thumbnail preview sertifikat lokal di bagian atas: frame `aspect-[16/11] w-full overflow-hidden border-b border-border bg-bg-muted relative` dengan `<img src={cert.imageUrl} alt={cert.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />`.
 - Bila gambar gagal dimuat, kartu menampilkan fallback editorial monokrom (gradient + tipografi) agar layout tetap rapi.
-- Klik thumbnail atau tombol `Lihat Penuh` membuka **Certificate Viewer** (lightbox modal) yang menampilkan gambar sertifikat besar (`max-h-[75vh] w-auto object-contain rounded-lg shadow-2xl`), judul, penerbit, tanggal terbit, tombol `Verifikasi Kredensial Dicoding ↗` (external, `target="_blank"`), dan tombol tutup. Modal bisa ditutup via tombol close, klik backdrop, atau `Esc`; fokus ditangani saat modal aktif dan scroll body dikunci.
+- Klik thumbnail atau tombol `Lihat Penuh` membuka **Certificate Viewer** (lightbox modal) yang menampilkan gambar sertifikat besar (`max-h-[75vh] w-auto object-contain rounded-lg shadow-2xl`), judul, penerbit, tanggal terbit, keterangan lengkap + badge `skills` tepat di bawah gambar, tombol `Verifikasi Kredensial Dicoding ↗` (external, `target="_blank"`), dan tombol tutup. Modal bisa ditutup via tombol close, klik backdrop, atau `Esc`; fokus ditangani saat modal aktif dan scroll body dikunci.
 - Tombol `Verifikasi ↗` tetap tersedia langsung di kartu; tombol `Arsip PDF Drive ↗` tetap ada di header section.
 - Events & Milestones: daftar/timeline penutup dengan efek partikel garis vertikal cahaya (halus, dekoratif, non-blocking, respect reduced motion).
 

@@ -87,13 +87,24 @@ const CREDENTIAL_ARCHIVE_URL =
 const GITHUB_PROFILE_URL = "https://github.com/edwinkurniawan-ewq";
 const INSTAGRAM_PROFILE_URL = "https://instagram.com/fang_sanz";
 
-const CERTIFICATIONS = [
+const CERTIFICATIONS: Array<{
+  title: string;
+  issuer: string;
+  date: string;
+  url: string;
+  imageUrl: string;
+  summary: string;
+  skills: string[];
+}> = [
   {
     title: "Belajar Dasar Cloud dan Gen AI di AWS",
     issuer: "Dicoding Indonesia",
     date: "01 September 2026",
     url: "https://www.dicoding.com/certificates/L4PQW4WGQPO1",
     imageUrl: "/certificates/aws-cloud.png",
+    summary:
+      "Mempelajari arsitektur komputasi awan AWS (EC2, S3, IAM, jaringan, keamanan) serta konsep dasar dan penerapan Generative AI di layanan cloud AWS.",
+    skills: ["AWS", "Cloud Computing", "Generative AI"],
   },
   {
     title: "Spec-Driven Development dengan Kiro",
@@ -101,6 +112,9 @@ const CERTIFICATIONS = [
     date: "21 Agustus 2026",
     url: "https://www.dicoding.com/certificates/JMZVLMVVOXN9",
     imageUrl: "/certificates/kiro-sdd.png",
+    summary:
+      "Menerapkan alur pengembangan perangkat lunak terstruktur berbasis spesifikasi menggunakan Kiro dari perencanaan kebutuhan, desain teknis, hingga eksekusi tugas.",
+    skills: ["Spec-Driven Dev", "Kiro", "Software Engineering"],
   },
   {
     title: "Memulai Pemrograman Dengan Java",
@@ -108,6 +122,9 @@ const CERTIFICATIONS = [
     date: "30 Juni 2026",
     url: "https://www.dicoding.com/certificates/NVP7N2QLRZR0",
     imageUrl: "/certificates/java.png",
+    summary:
+      "Menguasai dasar pemrograman berorientasi objek (OOP) di Java, struktur kontrol, koleksi data, hingga manajemen pengecualian (exception handling).",
+    skills: ["Java", "OOP", "Collections"],
   },
   {
     title: "Memulai Pemrograman dengan Kotlin",
@@ -115,6 +132,9 @@ const CERTIFICATIONS = [
     date: "27 Juni 2026",
     url: "https://www.dicoding.com/certificates/GRX5W881RZ0M",
     imageUrl: "/certificates/kotlin.png",
+    summary:
+      "Mempelajari sintaks modern Kotlin, null safety, pemrograman fungsional, konsep OOP, serta coroutines dasar untuk pengembangan aplikasi Android.",
+    skills: ["Kotlin", "Functional Programming", "OOP"],
   },
   {
     title: "Belajar Membuat Aplikasi Android untuk Pemula",
@@ -122,6 +142,9 @@ const CERTIFICATIONS = [
     date: "27 Juni 2026",
     url: "https://www.dicoding.com/certificates/72ZDJN6KJZYW",
     imageUrl: "/certificates/android-pemula.png",
+    summary:
+      "Membangun aplikasi Android native menggunakan Android Studio, komponen Activity, Intent, tata letak XML, serta daftar interaktif berbasis RecyclerView.",
+    skills: ["Android Studio", "Kotlin", "RecyclerView", "XML"],
   },
   {
     title: "Belajar Machine Learning untuk Pemula",
@@ -129,6 +152,9 @@ const CERTIFICATIONS = [
     date: "25 Juni 2026",
     url: "https://www.dicoding.com/certificates/81P2ORO6QZOY",
     imageUrl: "/certificates/machine-learning.png",
+    summary:
+      "Memahami alur pengembangan model machine learning meliputi pra-pemrosesan data, supervised & unsupervised learning, klasifikasi gambar, dan evaluasi model.",
+    skills: ["Machine Learning", "Python", "Data Preprocessing"],
   },
   {
     title: "Belajar Dasar Pengembangan Aplikasi Mobile",
@@ -136,6 +162,9 @@ const CERTIFICATIONS = [
     date: "22 Juni 2026",
     url: "https://www.dicoding.com/certificates/ERZRLO40NZYV",
     imageUrl: "/certificates/mobile-dasar.png",
+    summary:
+      "Mempelajari fundamental ekosistem pengembangan aplikasi seluler, siklus hidup aplikasi, prinsip desain antarmuka mobile, dan arsitektur dasar.",
+    skills: ["Mobile Development", "UI/UX Principles"],
   },
   {
     title: "Memulai Pemrograman dengan Python",
@@ -143,6 +172,9 @@ const CERTIFICATIONS = [
     date: "26 Mei 2026",
     url: "https://www.dicoding.com/certificates/QLZ99ON72Z5D",
     imageUrl: "/certificates/python.png",
+    summary:
+      "Menguasai fundamental bahasa Python, manipulasi struktur data, fungsi, pemrograman berorientasi objek, serta pengujian unit dasar.",
+    skills: ["Python", "Data Structures", "OOP"],
   },
   {
     title: "Introduction to Financial Literacy",
@@ -150,6 +182,9 @@ const CERTIFICATIONS = [
     date: "27 April 2026",
     url: "https://www.dicoding.com/certificates/KEXLQ786WPG2",
     imageUrl: "/certificates/financial-literacy.png",
+    summary:
+      "Memahami dasar pengelolaan keuangan pribadi, perencanaan anggaran, manajemen risiko, serta prinsip investasi dan literasi finansial.",
+    skills: ["Financial Planning", "Budgeting", "Risk Management"],
   },
   {
     title: "Belajar Dasar AI",
@@ -157,6 +192,9 @@ const CERTIFICATIONS = [
     date: "22 April 2026",
     url: "https://www.dicoding.com/certificates/GRX5W4M7YZ0M",
     imageUrl: "/certificates/ai-dasar.png",
+    summary:
+      "Mempelajari konsep fundamental Kecerdasan Buatan (AI), data-driven AI, dasar machine learning & deep learning, serta etika pemanfaatan AI.",
+    skills: ["Artificial Intelligence", "Data Literacy", "Deep Learning"],
   },
   {
     title: "Memulai Pemrograman Dengan C",
@@ -164,6 +202,9 @@ const CERTIFICATIONS = [
     date: "08 Juni 2024",
     url: "https://www.dicoding.com/certificates/RVZKRW67OPD5",
     imageUrl: "/certificates/bahasa-c.png",
+    summary:
+      "Menguasai dasar pemrograman prosedural bahasa C, manajemen memori, pointer, array, dan alur logika algoritma tingkat rendah.",
+    skills: ["C", "Pointers", "Memory Management"],
   },
 ];
 
@@ -541,11 +582,13 @@ function AsciiBackdrop() {
   return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />;
 }
 
-/* ------------------------ Graphite portrait (magnetic) --------------------- */
+/* --------------------- Graphite portrait (spotlight + toggle) --------------- */
 function GraphitePortrait() {
   const reduced = useReducedMotion();
-  const [color, setColor] = useState(false);
+  const [spotlight, setSpotlight] = useState(false);
+  const [isPhotoColorLocked, setIsPhotoColorLocked] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
+  const revealRef = useRef<HTMLButtonElement>(null);
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
   const rotateX = useSpring(rx, { stiffness: 180, damping: 18, mass: 0.6 });
@@ -565,11 +608,21 @@ function GraphitePortrait() {
     glowY.set(py * 100);
   };
 
+  const handleRevealMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const el = revealRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    if (!spotlight) setSpotlight(true);
+  };
+
   const handleLeave = () => {
     rx.set(0);
     ry.set(0);
     glowX.set(50);
     glowY.set(50);
+    setSpotlight(false);
   };
 
   const glowBackground = useTransform(
@@ -579,8 +632,7 @@ function GraphitePortrait() {
   );
 
   return (
-    <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[380px]" style={{ perspective: 1000 }}>
-      <p className="meta-label mb-3 text-fg-subtle">[ Fig. 01 — Portrait ]</p>
+    <div className="relative mx-auto w-full max-w-[380px]" style={{ perspective: 1000 }}>
       <motion.div
         ref={frameRef}
         onPointerMove={handleMove}
@@ -588,39 +640,44 @@ function GraphitePortrait() {
         style={reduced ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
         className="relative"
       >
-        <button
-          type="button"
-          onClick={() => setColor((v) => !v)}
-          className="group relative block w-full overflow-hidden rounded-[16px] border border-border bg-bg-elevated p-2 text-left transition-colors duration-300 hover:border-border-strong"
-          aria-pressed={color}
-          aria-label={color ? "Tampilkan foto grayscale" : "Tampilkan foto berwarna"}
-        >
-          <div
-            className={`relative aspect-[6/7] min-h-[360px] overflow-hidden rounded-[10px] bg-bg-muted [&_img]:transition-[filter] [&_img]:duration-300 ${
-              color ? "[&_img]:grayscale-0" : "[&_img]:grayscale group-hover:[&_img]:grayscale-0"
-            }`}
+        <div className="group relative block w-full overflow-hidden rounded-[16px] border border-border bg-bg-elevated p-2 transition-colors duration-300 hover:border-border-strong">
+          <button
+            ref={revealRef}
+            type="button"
+            onClick={() => setIsPhotoColorLocked((v) => !v)}
+            onMouseMove={handleRevealMove}
+            onMouseLeave={() => setSpotlight(false)}
+            aria-pressed={isPhotoColorLocked}
+            aria-label={isPhotoColorLocked ? "Kembali ke foto grayscale dengan spotlight warna" : "Tampilkan foto berwarna penuh"}
+            title={isPhotoColorLocked ? "Klik untuk kembali ke spotlight grayscale" : "Klik untuk tampilkan foto berwarna penuh"}
+            className="portrait-spotlight relative block aspect-[6/7] min-h-[360px] w-full cursor-pointer overflow-hidden rounded-[10px] bg-bg-muted p-0 text-left"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- Render langsung sesuai spesifikasi Graphite Portrait Card */}
-            <img src="/profile.jpg" alt="Edwin Kurniawan Eka Julianda" className="w-full h-full object-cover" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- Base grayscale sesuai spesifikasi Graphite Portrait Card */}
+            <img src="/profile.jpg" alt="Edwin Kurniawan Eka Julianda" className="absolute inset-0 h-full w-full object-cover grayscale" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- Layer warna penuh (terkunci) atau spotlight mengikuti kursor */}
+            <img
+              src="/profile.jpg"
+              alt=""
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+                isPhotoColorLocked ? "opacity-100" : `portrait-spotlight-color ${spotlight ? "opacity-100" : "opacity-0"}`
+              }`}
+            />
             <motion.div
               className="pointer-events-none absolute inset-0"
               style={reduced ? undefined : { background: glowBackground }}
               aria-hidden="true"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/55 via-transparent to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 border-t border-border/70 bg-bg/55 px-4 py-3 backdrop-blur-sm">
+            <div className="absolute bottom-0 left-0 right-0 flex items-end gap-4 border-t border-border/70 bg-bg/55 px-4 py-3 backdrop-blur-sm">
               <div>
                 <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">ID_EK-2025-ITK</p>
-                <p className="mt-1 font-sans text-[12px] text-fg">Edwin Kurniawan</p>
+                <p className="mt-1 font-sans text-[12px] text-fg">Edwin Kurniawan Eka J.</p>
               </div>
-              <p className="font-mono text-[9px] tracking-[0.1em] text-fg-subtle">{color ? "COLOR" : "GRAPHITE"}</p>
             </div>
-          </div>
-        </button>
+          </button>
+        </div>
       </motion.div>
-      <p className="mt-3 font-mono text-[10px] leading-relaxed tracking-[0.04em] text-fg-subtle">
-        Hover / klik untuk toggle warna. Foto: <span className="text-fg-muted">/profile.jpg</span>
-      </p>
     </div>
   );
 }
@@ -640,7 +697,7 @@ function ProjectThumbnailFrame({ project }: { project: Project }) {
           <img
             src={project.thumbnailUrl}
             alt={alt}
-            className="relative z-10 aspect-[9/16] h-[88%] w-auto rounded-md border border-border object-cover shadow-md transition-transform duration-500 group-hover:scale-[1.04]"
+            className="relative z-10 aspect-square h-44 w-44 overflow-hidden rounded-xl border border-border object-cover object-top shadow-xl transition-transform duration-500 group-hover:scale-[1.04] sm:h-48 sm:w-48"
           />
         </>
       ) : (
@@ -718,6 +775,14 @@ function CertificateThumb({
           </div>
           <h3 className="font-sans text-[14px] font-medium leading-6 text-fg">{cert.title}</h3>
           <p className="mt-2 font-mono text-[10px] tracking-[0.04em] text-fg-subtle">{cert.issuer}</p>
+          <p className="mt-3 line-clamp-2 text-xs leading-5 text-fg-muted">{cert.summary}</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {cert.skills.map((skill) => (
+              <span key={skill} className="rounded-[9999px] border border-border bg-bg/60 px-2 py-0.5 font-mono text-[9px] tracking-[0.04em] text-fg-muted">
+                {skill}
+              </span>
+            ))}
+          </div>
         </button>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <button
@@ -1023,10 +1088,43 @@ export function PortfolioPage() {
     setTheme(next);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    const current = (document.documentElement.dataset.theme === "light" ? "light" : "dark") as Theme;
-    applyTheme(current === "dark" ? "light" : "dark");
-  }, [applyTheme]);
+  const toggleTheme = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      const current = (document.documentElement.dataset.theme === "light" ? "light" : "dark") as Theme;
+      const next: Theme = current === "dark" ? "light" : "dark";
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const maxRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      const root = document.documentElement;
+
+      const startViewTransition = (
+        document as Document & {
+          startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+        }
+      ).startViewTransition;
+
+      if (!reducedMotion && typeof startViewTransition === "function") {
+        root.style.setProperty("--reveal-x", `${x}px`);
+        root.style.setProperty("--reveal-y", `${y}px`);
+        root.style.setProperty("--reveal-radius", `${maxRadius}px`);
+        const transition = startViewTransition.call(document, () => applyTheme(next));
+        transition.finished
+          .catch(() => {})
+          .finally(() => {
+            root.style.removeProperty("--reveal-x");
+            root.style.removeProperty("--reveal-y");
+            root.style.removeProperty("--reveal-radius");
+          });
+        return;
+      }
+
+      root.classList.add("theme-fallback");
+      applyTheme(next);
+      window.setTimeout(() => root.classList.remove("theme-fallback"), 320);
+    },
+    [applyTheme, reducedMotion],
+  );
 
   useEffect(() => {
     const ids: SectionId[] = ["home", "work", "stack", "expertise", "credentials", "milestones"];
@@ -1234,7 +1332,7 @@ export function PortfolioPage() {
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <button
-                onClick={toggleTheme}
+                onClick={(e) => toggleTheme(e)}
                 className="inline-flex h-9 items-center rounded-[9999px] border border-border px-3 font-mono text-[10px] tracking-[0.12em] text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
                 aria-label={displayTheme === "dark" ? "Ganti ke light mode" : "Ganti ke dark mode"}
                 aria-pressed={displayTheme === "light"}
@@ -1282,21 +1380,20 @@ export function PortfolioPage() {
         ref={(el) => {
           sectionRefs.current.home = el;
         }}
-        className="relative flex min-h-[100svh] scroll-mt-28 items-end overflow-hidden border-b border-border pt-28 sm:pt-32"
+        className="relative flex min-h-[100svh] w-full scroll-mt-28 items-end overflow-hidden border-b border-border pt-28 sm:pt-32"
       >
         <AsciiBackdrop />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_30%,transparent_0%,var(--color-bg)_100%)]" aria-hidden="true" />
-        <div className="relative z-10 mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-10 px-5 pb-14 sm:px-6 sm:pb-20 lg:grid-cols-[1.1fr_.72fr] lg:items-end lg:gap-16">
+        <div className="relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-10 px-6 pb-14 sm:px-10 sm:pb-20 lg:grid-cols-[1.1fr_.72fr] lg:items-end lg:gap-16 xl:gap-20">
           <div>
             <Reveal delay={0.02} y={10}>
-              <p className="meta-label mb-6 flex items-center gap-3 text-fg-muted">
-                <span className="inline-block h-px w-8 bg-border-strong" aria-hidden="true" />
-                <span>Portfolio / 2026</span>
+              <p className="mb-6 font-display text-[34px] italic leading-none tracking-[-0.01em] text-fg-muted sm:text-[42px]">
+                Hi.
               </p>
             </Reveal>
 
             <Reveal delay={0.08}>
-              <h1 className="font-display text-[46px] leading-[0.92] tracking-[-0.03em] text-fg sm:text-[60px] md:text-[76px]">
+              <h1 className="font-display text-5xl leading-[0.95] tracking-[-0.03em] text-fg sm:text-6xl lg:text-7xl">
                 Edwin Kurniawan
                 <br />
                 <span className="italic text-fg-muted">Eka Julianda.</span>
@@ -1316,7 +1413,7 @@ export function PortfolioPage() {
             </Reveal>
 
             <Reveal delay={0.24} y={14}>
-              <p className="mt-8 max-w-[560px] font-sans text-[15px] leading-[1.85] text-fg-muted sm:text-base">
+              <p className="mt-8 max-w-[680px] font-sans text-[15px] leading-[1.85] text-fg-muted sm:text-base">
                 Mahasiswa Informatika <span className="text-fg">Institut Teknologi Kalimantan Angkatan 2025 (NIM 11251082)</span>, Staf{" "}
                 <span className="text-fg">BUMH HMIF ITK Kabinet SOURCE</span>, berdomisili di Balikpapan. Suka membangun dari fondasi:{" "}
                 <span className="text-fg">systems programming</span>, <span className="text-fg">game/algorithm</span>, dan{" "}
@@ -1346,7 +1443,7 @@ export function PortfolioPage() {
             </Reveal>
 
             <Reveal delay={0.36} y={14}>
-              <div className="mt-14 grid max-w-[460px] grid-cols-3 gap-px border border-border bg-border">
+              <div className="mt-14 grid max-w-[520px] grid-cols-3 gap-px border border-border bg-border">
                 {[
                   { k: "NIM", v: "11251082" },
                   { k: "Peran", v: "Staf BUMH HMIF ITK" },
@@ -1372,9 +1469,9 @@ export function PortfolioPage() {
         ref={(el) => {
           sectionRefs.current.work = el;
         }}
-        className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24"
+        className="w-full scroll-mt-28 border-b border-border py-16 sm:py-24"
       >
-        <div className="mx-auto max-w-[1200px]">
+        <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
           <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <Reveal>
@@ -1390,7 +1487,7 @@ export function PortfolioPage() {
                 </h2>
               </Reveal>
               <Reveal delay={0.12}>
-                <p className="mt-4 max-w-[620px] text-sm leading-7 text-fg-muted sm:text-[15px]">
+                <p className="mt-4 max-w-[760px] text-sm leading-7 text-fg-muted sm:text-[15px]">
                   Kumpulan studi kasus dan eksplorasi teknis dari sistem operasi, struktur data, hingga aplikasi mobile.
                 </p>
               </Reveal>
@@ -1426,7 +1523,7 @@ export function PortfolioPage() {
             </div>
           </Reveal>
 
-          <Stagger className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2" stagger={0.1}>
+          <Stagger className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:gap-8" stagger={0.1}>
             {filteredProjects.map((project, index) => (
               <ProjectBentoCard
                 key={project.id}
@@ -1455,9 +1552,9 @@ export function PortfolioPage() {
         ref={(el) => {
           sectionRefs.current.stack = el;
         }}
-        className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24"
+        className="w-full scroll-mt-28 border-b border-border py-16 sm:py-24"
       >
-        <div className="mx-auto max-w-[1200px]">
+        <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
           {/* Layer 1 — Seamless infinite tech stack ticker */}
           <div>
             <Reveal>
@@ -1532,9 +1629,9 @@ export function PortfolioPage() {
         ref={(el) => {
           sectionRefs.current.credentials = el;
         }}
-        className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24"
+        className="w-full scroll-mt-28 border-b border-border py-16 sm:py-24"
       >
-        <div className="mx-auto max-w-[1200px]">
+        <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
           <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <Reveal>
@@ -1566,7 +1663,7 @@ export function PortfolioPage() {
           <Reveal delay={0.08} y={18}>
             <div className="mb-8 rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
               <p className="meta-label mb-6 text-fg-subtle">About Me / Education &amp; Role</p>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-10">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-12 xl:gap-16">
                 <div>
                   <p className="font-mono text-[10px] tracking-[0.12em] text-fg-muted">2025 — Sekarang</p>
                   <h3 className="mt-2 font-display text-[28px] leading-[1.15] tracking-[-0.01em] text-fg">S1 Informatika ITK</h3>
@@ -1605,7 +1702,7 @@ export function PortfolioPage() {
             </div>
           </Reveal>
 
-          <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" stagger={0.04}>
+          <Stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6" stagger={0.04}>
             {CERTIFICATIONS.map((cert) => (
               <StaggerItem key={cert.url} className="h-full">
                 <CertificateThumb cert={cert} onOpen={openCertificate} />
@@ -1621,13 +1718,13 @@ export function PortfolioPage() {
         ref={(el) => {
           sectionRefs.current.milestones = el;
         }}
-        className="relative scroll-mt-28 overflow-hidden px-5 py-16 sm:px-6 sm:py-24"
+        className="relative w-full scroll-mt-28 overflow-hidden py-16 sm:py-24"
       >
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           {/* top/bottom fade so particles feel natural */}
           <div className="absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-bg to-transparent" />
           <div className="absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-t from-bg to-transparent" />
-          <div className="absolute inset-0 mx-auto max-w-[1200px]">
+          <div className="absolute inset-0 mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
             {[
               { left: "6%", delay: 0, duration: 8.5, drift: 10, size: 72, opacity: 0.22 },
               { left: "14%", delay: 1.6, duration: 10.5, drift: -8, size: 44, opacity: 0.14 },
@@ -1646,7 +1743,7 @@ export function PortfolioPage() {
           <div className="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-border to-transparent opacity-60" />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-[1200px]">
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
           <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <Reveal>
@@ -1668,7 +1765,7 @@ export function PortfolioPage() {
             </Reveal>
           </div>
 
-          <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2" stagger={0.09}>
+          <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8" stagger={0.09}>
             {MILESTONES.map((m, i) => (
               <StaggerItem key={`${m.label}-${m.title}`} className="h-full">
                 <div className="h-full rounded-[16px] border border-border bg-bg-elevated/80 p-5 backdrop-blur-[2px] sm:p-6">
@@ -1707,9 +1804,9 @@ export function PortfolioPage() {
       {/* ---------------------------- ABOUT ME & KONTAK ---------------------------- */}
       <section
         id="contact"
-        className="scroll-mt-28 border-b border-border px-5 py-16 sm:px-6 sm:py-24"
+        className="w-full scroll-mt-28 border-b border-border py-16 sm:py-24"
       >
-        <div className="mx-auto max-w-[1200px]">
+        <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
           <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <Reveal>
@@ -1732,7 +1829,7 @@ export function PortfolioPage() {
             </Reveal>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.15fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.15fr] lg:gap-8">
             <Reveal delay={0.08} y={18} className="h-full">
               <div className="flex h-full flex-col justify-between rounded-[16px] border border-border bg-bg-elevated p-6 sm:p-7">
                 <div>
@@ -1832,8 +1929,8 @@ export function PortfolioPage() {
         </div>
       </section>
 
-      <footer className="px-5 py-8 sm:px-6">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <footer className="w-full py-8">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-6 sm:flex-row sm:items-end sm:justify-between sm:px-10 lg:px-16">
           <div className="space-y-2">
             <p className="font-mono text-[11px] tracking-[0.14em] text-fg-muted">EDWIN KURNIAWAN EKA JULIANDA</p>
             <p className="font-mono text-[10px] tracking-[0.06em] text-fg-subtle">© 2026 · Built with Next.js · Deployed on Vercel</p>
@@ -1969,7 +2066,7 @@ export function PortfolioPage() {
               transition={{ duration: reducedMotion ? 0 : 0.25, ease: EASE_EDITORIAL }}
             />
             <motion.div
-              className="relative z-10 flex max-h-[calc(100vh-2rem)] w-full max-w-[1120px] flex-col overflow-hidden rounded-[16px] border border-border bg-bg-elevated shadow-[0_24px_80px_rgba(0,0,0,0.35)]"
+              className="relative z-10 flex max-h-[calc(100vh-2rem)] w-full max-w-[1120px] flex-col overflow-y-auto rounded-[16px] border border-border bg-bg-elevated shadow-[0_24px_80px_rgba(0,0,0,0.35)]"
               initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985 }}
@@ -1997,13 +2094,26 @@ export function PortfolioPage() {
                 </button>
               </div>
 
-              <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-bg-muted/40 p-4 sm:p-6">
+              <div className="flex shrink-0 items-center justify-center bg-bg-muted/40 p-4 sm:p-6">
                 {/* eslint-disable-next-line @next/next/no-img-element -- Sertifikat statis lokal ditampilkan penuh di lightbox */}
                 <img
                   src={selectedCertificate.imageUrl}
                   alt={`Sertifikat ${selectedCertificate.title}`}
                   className="max-h-[75vh] w-auto max-w-full rounded-lg object-contain shadow-2xl"
                 />
+              </div>
+
+              <div className="border-t border-border px-5 py-4 sm:px-6">
+                <p className="meta-label mb-2 text-fg-subtle">Keterangan</p>
+                <p className="text-sm leading-6 text-fg-muted sm:text-[15px]">{selectedCertificate.summary}</p>
+                <p className="meta-label mb-2.5 mt-4 text-fg-subtle">Skill</p>
+                <div className="flex flex-wrap gap-2">
+                  {selectedCertificate.skills.map((skill) => (
+                    <span key={skill} className="rounded-[9999px] border border-border bg-bg px-3 py-1.5 font-mono text-[10px] tracking-[0.04em] text-fg">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 sm:px-6">
