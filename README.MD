@@ -48,7 +48,6 @@ atau juga bisa diakses menggunakan tautan "https://edwin-porto.vercel.app/"
 
 ## 📁 Struktur Proyek
 
-
 ├── docs/                  # Spesifikasi desain, PRD, dan catatan arsitektur
 ├── public/
 │   ├── certificates/      # Aset gambar 11 sertifikat Dicoding (.png)
@@ -60,7 +59,8 @@ atau juga bisa diakses menggunakan tautan "https://edwin-porto.vercel.app/"
     ├── data/              # Data studi kasus proyek & kredensial
     └── types/             # Definisi tipe TypeScript
 
-📬 Kontak & Tautan
+
+## 📬 Kontak & Tautan
 GitHub: @edwinkurniawan-ewq
 
 Instagram: @fang_sanz
