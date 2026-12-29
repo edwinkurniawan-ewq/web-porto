@@ -48,6 +48,7 @@ atau juga bisa diakses menggunakan tautan "https://edwin-porto.vercel.app/"
 
 ## 📁 Struktur Proyek
 
+```text
 ├── docs/                  # Spesifikasi desain, PRD, dan catatan arsitektur
 ├── public/
 │   ├── certificates/      # Aset gambar 11 sertifikat Dicoding (.png)
@@ -58,7 +59,7 @@ atau juga bisa diakses menggunakan tautan "https://edwin-porto.vercel.app/"
     ├── components/        # Komponen UI portofolio (Hero, Bento Grid, Lightbox, Marquee)
     ├── data/              # Data studi kasus proyek & kredensial
     └── types/             # Definisi tipe TypeScript
-
+```
 
 ## 📬 Kontak & Tautan
 GitHub: @edwinkurniawan-ewq
